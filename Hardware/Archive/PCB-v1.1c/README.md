@@ -1,4 +1,9 @@
-# Meatloaf PCB v1.1c
+# Meatloaf PCB v1.1c (archived)
+
+Retained for existing boards. The RGB transistor stage did not drive the tested
+WS2812B LEDs correctly. Use [PCB v1.1d](../../PCB-v1.1d/README.md) for new builds.
+The proposed retrofit uses a SN74AHCT1G125; a completed v1.1c retrofit has not yet
+been documented as tested.
 
 PCB v1.1c retains the 74LVC541A IEC input buffer and BC847BS
 open-collector output stages of v1.1b. It adds a USB-C power input,
@@ -27,8 +32,8 @@ a footprint for a 12-pin W5500 Mini Ethernet module, and two RGB headers.
 ## Firmware
 
 The IEC, SD, W5500 and RGB GPIO assignments match the
-[common v1.1 pin map](../PCB-v1.1a/README.md#gpio-assignments). See
-[v1.1 firmware compatibility](../../Firmware/v1.1/README.md#spi3-hardware).
+[common v1.1 pin map](../../PCB-v1.1a/README.md#gpio-assignments). See
+[v1.1 firmware compatibility](../../../Firmware/v1.1/README.md#spi3-hardware).
 
 ## Design files
 

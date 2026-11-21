@@ -10,8 +10,8 @@ The underlying Meatloaf firmware project is maintained at [idolpx/meatloaf](http
 | --- | --- | --- | --- |
 | PCB v1.0, N8R8 | `meatloaf-claus-s3-pcb-v1_0-n8r8` | 8 MB | 8 MB |
 | PCB v1.0, N16R8 | `meatloaf-claus-s3-pcb-v1_0-n16r8` | 16 MB | 8 MB |
-| PCB v1.1a / v1.1b / v1.1c, N8R8 | `meatloaf-claus-s3-pcb-v1_1-n8r8` | 8 MB | 8 MB |
-| PCB v1.1a / v1.1b / v1.1c, N16R8 | `meatloaf-claus-s3-pcb-v1_1-n16r8` | 16 MB | 8 MB |
+| PCB v1.1a / v1.1b / v1.1d, N8R8 | `meatloaf-claus-s3-pcb-v1_1-n8r8` | 8 MB | 8 MB |
+| PCB v1.1a / v1.1b / v1.1d, N16R8 | `meatloaf-claus-s3-pcb-v1_1-n16r8` | 16 MB | 8 MB |
 
 These are the **intended environment names**. Publish binaries only after their configuration and partition layout have been verified for the target hardware.
 
@@ -62,8 +62,8 @@ verify it against the following mapping whenever possible:
 | --- | --- | --- |
 | PCB v1.0 | ESP32-S3 with 8 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_0-n8r8` |
 | PCB v1.0 | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_0-n16r8` |
-| PCB v1.1a / v1.1b / v1.1c | ESP32-S3 with 8 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_1-n8r8` |
-| PCB v1.1a / v1.1b / v1.1c | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_1-n16r8` |
+| PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 8 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_1-n8r8` |
+| PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_1-n16r8` |
 
 Check [v1.1 SPI compatibility](v1.1/README.md#spi3-hardware) before selecting
 a package. The current v1.1 hardware designs use dedicated W5500 SPI3.

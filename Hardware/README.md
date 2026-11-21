@@ -16,7 +16,8 @@ Hardware/
 │   └── Production/   # PCB manufacturing and assembly files, including Gerbers and BOMs
 ├── PCB-v1.1a/
 ├── PCB-v1.1b/
-├── PCB-v1.1c/
+├── Archive/PCB-v1.1c/
+├── PCB-v1.1d/
 │   ├── README.md     # Revision-specific design and validation status
 │   ├── 3D/           # Complete mechanical STEP assembly
 │   ├── Images/       # Verified KiCad rendering
@@ -33,13 +34,15 @@ Hardware/
 | PCB v1.0 | Published | [Compatibility, assembly, and GPIO assignments](PCB-v1.0/README.md) | [KiCad](PCB-v1.0/KiCad/) · [Schematic PDF](PCB-v1.0/PDF/Meatloaf-PCB-v1.0-Schematic.pdf) · [Production](PCB-v1.0/Production/) · [3D](PCB-v1.0/3D/) · [Images](PCB-v1.0/Images/) |
 | PCB v1.1a | Discrete IEC input stages | [Design and firmware](PCB-v1.1a/README.md) | [KiCad](PCB-v1.1a/KiCad/) · [3D assembly](PCB-v1.1a/3D/Meatloaf-PCB-v1.1a-Assembly.step) · [Production](PCB-v1.1a/Production/) · [Images](PCB-v1.1a/Images/) |
 | PCB v1.1b | 74LVC541A IEC input buffer | [Design, GPIO assignments, and validation status](PCB-v1.1b/README.md) | [KiCad](PCB-v1.1b/KiCad/) · [3D assembly](PCB-v1.1b/3D/Meatloaf-PCB-v1.1b-Assembly.step) · [Production](PCB-v1.1b/Production/) · [Images](PCB-v1.1b/Images/) |
-| PCB v1.1c | USB-C power input and plug-in W5500 module | [Design and firmware](PCB-v1.1c/README.md) | [KiCad](PCB-v1.1c/KiCad/) · [3D assembly](PCB-v1.1c/3D/Meatloaf-PCB-v1.1c-Assembly.step) · [Production](PCB-v1.1c/Production/) · [Images](PCB-v1.1c/Images/) |
+| PCB v1.1d | USB-C power input and plug-in W5500 module | [Design and firmware](PCB-v1.1d/README.md) | [KiCad](PCB-v1.1d/KiCad/) · [3D assembly](PCB-v1.1d/3D/Meatloaf-PCB-v1.1d-Assembly.step) · [Production](PCB-v1.1d/Production/) · [Images](PCB-v1.1d/Images/) |
 
 ![Meatloaf PCB v1.1b development design](PCB-v1.1b/Images/PCB-v1.1b-KiCad-3D.png)
 
 *KiCad rendering of the revised PCB v1.1b with the RGB level shifter.*
 
-![Meatloaf PCB v1.1c](PCB-v1.1c/Images/PCB-v1.1c-KiCad-3D-perspective.png)
+![Meatloaf PCB v1.1d](PCB-v1.1d/Images/PCB-v1.1d-KiCad-3D-perspective.png)
+
+Archived hardware: [PCB v1.1c](Archive/PCB-v1.1c/README.md).
 
 Each revision directory is self-contained and normally uses the following
 structure:
@@ -53,7 +56,7 @@ structure:
   other production-related files where provided.
 
 Future PCB revisions can be added as separate directories alongside
-`PCB-v1.0/`, `PCB-v1.1a/`, `PCB-v1.1b/`, and `PCB-v1.1c/`. Do not mix documentation, design files, or
+`PCB-v1.0/`, `PCB-v1.1a/`, `PCB-v1.1b/`, and `PCB-v1.1d/`. Do not mix documentation, design files, or
 manufacturing outputs from different revisions.
 
 ## Hardware overview

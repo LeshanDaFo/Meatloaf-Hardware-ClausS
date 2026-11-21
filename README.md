@@ -15,7 +15,7 @@ This repository contains an independent hardware implementation designed and mai
 | PCB v1.0 | Published | [Documentation](Hardware/PCB-v1.0/README.md) · [KiCad files](Hardware/PCB-v1.0/KiCad/) · [Production files](Hardware/PCB-v1.0/Production/) | [Firmware packages](Firmware/v1.0/) · [Installation instructions](Firmware/README.md) |
 | PCB v1.1a | Discrete IEC input stages | [Hardware package](Hardware/PCB-v1.1a/README.md) | [SPI3 firmware compatibility](Firmware/v1.1/README.md#spi3-hardware) |
 | PCB v1.1b | 74LVC541A IEC input buffer | [Hardware package](Hardware/PCB-v1.1b/README.md) | [SPI3 firmware compatibility](Firmware/v1.1/README.md#spi3-hardware) |
-| PCB v1.1c | USB-C power input and plug-in W5500 module | [Hardware package](Hardware/PCB-v1.1c/README.md) | [SPI3 firmware compatibility](Firmware/v1.1/README.md#spi3-hardware) |
+| PCB v1.1d | USB-C power input and plug-in W5500 module | [Hardware package](Hardware/PCB-v1.1d/README.md) | [SPI3 firmware compatibility](Firmware/v1.1/README.md#spi3-hardware) |
 
 Each hardware revision has its own design, documentation, images, and manufacturing files. Files from different revisions must not be mixed.
 
@@ -41,13 +41,16 @@ buffer and retains the BC847BS output stages.
 
 ![PCB v1.1b with two Commodore IEC DIN sockets in the foreground](Hardware/PCB-v1.1b/Images/PCB-v1.1b-IEC-perspective.png)
 
-### PCB v1.1c
+### PCB v1.1d
 
-PCB v1.1c adds USB-C power, a plug-in W5500 Mini module and two RGB headers.
+PCB v1.1d provides USB-C power, a plug-in W5500 Mini module and two RGB headers
+with a 74AHCT1G125 data buffer.
 
-![Complete top view of PCB v1.1c](Hardware/PCB-v1.1c/Images/PCB-v1.1c-KiCad-3D-top.png)
+![Complete top view of PCB v1.1d](Hardware/PCB-v1.1d/Images/PCB-v1.1d-KiCad-3D-top.png)
 
-![PCB v1.1c with two Commodore IEC DIN sockets in the foreground](Hardware/PCB-v1.1c/Images/PCB-v1.1c-IEC-perspective.png)
+![PCB v1.1d with two Commodore IEC DIN sockets in the foreground](Hardware/PCB-v1.1d/Images/PCB-v1.1d-IEC-perspective.png)
+
+Archived hardware: [PCB v1.1c](Hardware/Archive/PCB-v1.1c/README.md).
 
 ## Getting started
 
@@ -99,7 +102,7 @@ or memory configuration is suitable for another.
 │   │   └── Production/
 │   ├── PCB-v1.1a/
 │   ├── PCB-v1.1b/
-│   └── PCB-v1.1c/
+│   └── PCB-v1.1d/
 │       ├── README.md
 │       ├── 3D/
 │       ├── Images/
@@ -122,6 +125,7 @@ Future published hardware revisions will continue to use separate directories.
 | --- | --- | --- |
 | 2026-10-21 | PCB v1.0 | Initial published hardware revision with KiCad sources, schematic PDF, PCB images, 3D assembly, production files, and N8R8/N16R8 firmware packages |
 | 2026-11-11 | PCB v1.1a, v1.1b and v1.1c | Dedicated W5500 SPI3 bus, updated KiCad projects, manufacturing files, and 3D assets |
+| 2026-11-21 | PCB v1.1d | Updated RGB data buffer and hardware files |
 
 Each hardware revision has its own technical documentation.
 

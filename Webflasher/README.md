@@ -18,7 +18,7 @@ Use `--packages DIRECTORY` to reuse matching ZIPs already downloaded.
 For the hardware test, back up LittleFS, install on a v1.0 and a v1.1 board,
 check the serial startup log, and verify SD access and Ethernet where fitted.
 Check the web interface on N16R8. The same v1.1 packages cover v1.1a, v1.1b
-and v1.1c.
+and v1.1d.
 
 GitHub Pages deploys this directory through the Webflasher workflow. Update the
 pinned release and checksums in `prepare.py` after approving a new public release.
