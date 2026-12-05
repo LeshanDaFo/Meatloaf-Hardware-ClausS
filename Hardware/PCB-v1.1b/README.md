@@ -27,9 +27,10 @@ are shared with v1.1a.
 - [`KiCad/`](KiCad/) contains the editable schematic, PCB, project file,
   project libraries, and the local 3D models referenced by the PCB.
 - [`Images/`](Images/) contains the verified KiCad rendering.
-- [`PDF/`](PDF/) contains the retained component documentation for the Molex
-  503398-1892 microSD connector, the 74LVC541A input buffer, and the BC847BS
-  dual transistors used by the design.
+- [`PDF/Meatloaf-PCB-v1.1b-Schematic.pdf`](PDF/Meatloaf-PCB-v1.1b-Schematic.pdf)
+  is the exported schematic. The remaining files in [`PDF/`](PDF/) are the
+  retained component documentation for the Molex 503398-1892 microSD connector,
+  the 74LVC541A input buffer, and the BC847BS dual transistors used by the design.
 - [`Production/`](Production/) contains the current Gerber/drill archive,
   BOM, position data, designator data, and IPC netlist.
 

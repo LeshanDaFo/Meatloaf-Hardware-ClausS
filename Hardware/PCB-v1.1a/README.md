@@ -111,3 +111,5 @@ Use a [v1.1 firmware build with dedicated W5500 SPI3](../../Firmware/v1.1/README
 - [KiCad project](KiCad/Meatloaf.kicad_pro)
 - [STEP assembly](3D/Meatloaf-PCB-v1.1a-Assembly.step)
 - [Manufacturing files](Production/)
+- [Schematic PDF](PDF/Meatloaf-PCB-v1.1a-Schematic.pdf)
+- [Component datasheets](PDF/)
