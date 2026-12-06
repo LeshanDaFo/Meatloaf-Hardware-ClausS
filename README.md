@@ -56,10 +56,22 @@ Archived hardware: [PCB v1.1c](Hardware/Archive/PCB-v1.1c/README.md).
 
 ### Using an assembled board
 
-1. Identify the PCB revision and the installed ESP32 module configuration.
-2. Download the matching firmware package from the appropriate [`Firmware/`](Firmware/) revision directory or from GitHub Releases.
-3. Follow the [firmware installation instructions](Firmware/README.md).
-4. Verify that all connections are correct before switching on the connected Commodore computer.
+1. Identify the carrier-board revision: PCB v1.0 or PCB v1.1a, v1.1b or v1.1d.
+2. Read the ESP32-S3 module marking and identify N8R8 or N16R8. Do not infer
+   the flash capacity from the carrier-board silkscreen.
+3. Connect the ESP32-S3 programming port with a USB data cable and close any
+   serial monitor using that port.
+4. Open the [Meatloaf Carrier Webflasher](https://leshandafo.github.io/Meatloaf-Hardware-ClausS/)
+   in desktop Chrome or Edge.
+5. Select the carrier-board family and ESP32-S3 module, then choose
+   **Connect and install** and select the board's serial port.
+6. Follow the browser instructions and restart the board when installation is
+   complete.
+
+Installation replaces the internal LittleFS contents. Back up any files or
+configuration you want to keep before flashing. See the
+[detailed firmware instructions](Firmware/README.md) for module identification,
+USB troubleshooting and advanced PlatformIO installation.
 
 ### Building the hardware
 
@@ -75,7 +87,10 @@ The files under `Production/` are intended for PCB manufacturing and assembly. T
 
 ## Firmware
 
-[Open the Meatloaf Carrier Webflasher](https://leshandafo.github.io/Meatloaf-Hardware-ClausS/) to install firmware directly from your browser.
+[Open the Meatloaf Carrier Webflasher](https://leshandafo.github.io/Meatloaf-Hardware-ClausS/)
+to select and install the matching firmware directly from desktop Chrome or
+Edge. The hosted flasher downloads the selected package automatically; no
+manual ZIP download or local server is required.
 
 Firmware packages are hardware-specific and may also differ by flash capacity,
 PSRAM capacity, GPIO assignments, and other board configuration details. A

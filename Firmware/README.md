@@ -1,8 +1,40 @@
 # Meatloaf-Hardware-ClausS — Firmware
 
-This directory is for **prebuilt firmware packages** corresponding to the project's hardware revisions and ESP32-S3 memory variants.
+This directory documents the **prebuilt firmware packages** corresponding to
+the project's hardware revisions and ESP32-S3 memory variants. The packages
+themselves are published in GitHub Releases and are selected automatically by
+the hosted Webflasher.
 
 The underlying Meatloaf firmware project is maintained at [idolpx/meatloaf](https://github.com/idolpx/meatloaf). These packages are project-specific builds; consult the upstream firmware license before redistribution.
+
+## Install with the hosted Webflasher
+
+Use the [Meatloaf Carrier Webflasher](https://leshandafo.github.io/Meatloaf-Hardware-ClausS/)
+in desktop Chrome or Edge. Safari and Firefox do not currently provide the Web
+Serial support required for browser installation.
+
+1. Identify the carrier-board revision: PCB v1.0 or PCB v1.1a, v1.1b or v1.1d.
+2. Read the memory variant printed on the removable ESP32-S3 module: N8R8 or
+   N16R8. Do not infer it from the carrier-board silkscreen; see
+   [Identifying the memory variant](#identifying-the-memory-variant).
+3. Back up any files or configuration stored in internal LittleFS that you
+   want to keep. Installation replaces its contents.
+4. Connect the ESP32-S3 programming port with a data-capable USB cable and
+   close any serial monitor using that port.
+5. Open the hosted Webflasher and select the carrier-board family and module.
+   The matching published firmware package is selected automatically.
+6. Choose **Connect and install**, select the board's serial port and follow
+   the browser instructions.
+7. Restart the board when installation is complete, if the browser does not
+   restart it automatically.
+
+USB-UART drivers may be needed depending on the adapter and operating system
+(for example CP2102 or FT232RQ). On Linux, access permissions for serial
+devices may also need configuration.
+
+**Warning:** Select only the exact carrier family and flash capacity. N8R8 and
+N16R8 use different partition layouts, and PCB v1.0 and PCB v1.1 use different
+hardware configurations.
 
 ## Firmware variants
 
@@ -241,24 +273,7 @@ the module's flash capacity. The packages provided here target N8R8 and N16R8
 configurations; another physically compatible DevKitC-1 variant is not
 automatically supported by those packages.
 
-## Web flashing
-
-Open the [Meatloaf Carrier Webflasher](https://leshandafo.github.io/Meatloaf-Hardware-ClausS/) in desktop Chrome or Edge and select your PCB family and ESP32-S3 module.
-
-A flashable ZIP package can be installed using the web flasher at [meatloaf.cc](https://meatloaf.cc/) on a compatible browser and supported USB connection.
-
-1. Identify the PCB revision and the memory variant printed on the removable ESP32-S3 module. Do not infer the memory capacity from the carrier-board silkscreen; see [Identifying the memory variant](#identifying-the-memory-variant).
-2. Download the matching firmware ZIP from this repository or its GitHub Releases.
-3. Connect the board using its supported USB programming connector and a data-capable cable.
-4. Open the Meatloaf web flasher in a browser with Web Serial support (typically Chrome or Edge).
-5. Choose **Connect**, select the board's serial device, and select the custom ZIP package using the site's upload workflow.
-6. Follow the flasher's instructions, then restart the board if required.
-
-USB-UART drivers may be needed depending on the adapter and operating system (for example CP2102 or FT232RQ). On Linux, access permissions for serial devices may also need configuration.
-
-**Warning:** Use only a package for the exact flash capacity and hardware configuration. An N16R8 partition scheme must not be assumed to work on an N8R8 device.
-
-## Flashing with PlatformIO
+## Advanced: Flashing with PlatformIO
 
 If you have the matching Meatloaf source tree and the named PlatformIO environments configured, use the commands below. Replace the port with the one detected on your computer.
 
@@ -279,15 +294,15 @@ pio run -e meatloaf-claus-s3-pcb-v1_0-n8r8 -t uploadfs --upload-port /dev/cu.usb
 **PCB v1.1 family — N16R8**
 
 ```bash
-pio run -e meatloaf-claus-s3-pcb-v1_1-n16r8 -t upload --upload-port /dev/cu.usbserial-0001
-pio run -e meatloaf-claus-s3-pcb-v1_1-n16r8 -t uploadfs --upload-port /dev/cu.usbserial-0001
+pio run -e clauss-v1_1-n16r8 -t upload --upload-port /dev/cu.usbserial-0001
+pio run -e clauss-v1_1-n16r8 -t uploadfs --upload-port /dev/cu.usbserial-0001
 ```
 
 **PCB v1.1 family — N8R8**
 
 ```bash
-pio run -e meatloaf-claus-s3-pcb-v1_1-n8r8 -t upload --upload-port /dev/cu.usbserial-0001
-pio run -e meatloaf-claus-s3-pcb-v1_1-n8r8 -t uploadfs --upload-port /dev/cu.usbserial-0001
+pio run -e clauss-v1_1-n8r8 -t upload --upload-port /dev/cu.usbserial-0001
+pio run -e clauss-v1_1-n8r8 -t uploadfs --upload-port /dev/cu.usbserial-0001
 ```
 
 `upload` writes the firmware; `uploadfs` writes the filesystem image, including web-interface assets where provided by the build. A complete installation may require both.
