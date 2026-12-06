@@ -4,9 +4,15 @@
 > functional as designed and is retained only as development history. Its
 > production files are unvalidated and must not be used to order boards.
 
-The RGB transistor stage does not drive the tested WS2812B LEDs correctly. A
-proposed SN74AHCT1G125 retrofit was never documented as a completed and tested
-v1.1c repair. Use [PCB v1.1d](../../PCB-v1.1d/README.md) instead.
+PCB v1.1c has two independent LED-related design defects:
+
+- The LED connections are routed to incorrect ESP32-S3 GPIOs and do not match
+  the supported v1.1 firmware pin assignment.
+- The RGB transistor stage does not drive the tested WS2812B LEDs correctly. A
+  proposed SN74AHCT1G125 retrofit was never documented as a completed and
+  tested v1.1c repair.
+
+Use [PCB v1.1d](../../PCB-v1.1d/README.md) instead.
 
 PCB v1.1c retains the 74LVC541A IEC input buffer and BC847BS
 open-collector output stages of v1.1b. It adds a USB-C power input,
@@ -34,8 +40,10 @@ a footprint for a 12-pin W5500 Mini Ethernet module, and two RGB headers.
 
 ## Firmware
 
-The IEC, SD, W5500 and RGB GPIO assignments match the
-[common v1.1 pin map](../../PCB-v1.1a/README.md#gpio-assignments). See
+The IEC, SD and W5500 connections were intended to follow the
+[common v1.1 pin map](../../PCB-v1.1a/README.md#gpio-assignments), but the LED
+GPIO routing does not match the supported firmware assignment. PCB v1.1c is
+therefore not a supported firmware target. See
 [v1.1 firmware compatibility](../../../Firmware/v1.1/README.md#spi3-hardware).
 
 ## Design files

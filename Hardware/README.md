@@ -42,7 +42,7 @@ Hardware/
 
 ![Meatloaf PCB v1.1d](PCB-v1.1d/Images/PCB-v1.1d-KiCad-3D-perspective.png)
 
-Rejected prototype: [PCB v1.1c is non-functional and must not be built](Archive/PCB-v1.1c/README.md).
+Rejected prototype: [PCB v1.1c has incorrect LED GPIO routing and a non-functional RGB output stage; it must not be built](Archive/PCB-v1.1c/README.md).
 
 Each revision directory is self-contained and normally uses the following
 structure:
