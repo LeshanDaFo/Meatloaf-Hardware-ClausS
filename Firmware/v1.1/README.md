@@ -4,15 +4,20 @@
 
 The current PCB v1.1a, v1.1b and v1.1d designs use dedicated W5500 SPI3
 with SCK on GPIO39, MISO on GPIO40 and MOSI on GPIO41. The SD card uses SPI2.
-These boards require a v1.1 build with this pin map for Ethernet. The
-N16R8 custom-filesystem test build was verified with SD and Ethernet.
-Download the [v1.1 SPI3 firmware release](https://github.com/LeshanDaFo/Meatloaf-Hardware-ClausS/releases/tag/pcb-v1.1-fw-20261112-spi3)
-and load the matching ZIP as a custom package in the Meatloaf Web Flasher.
+These boards require a v1.1 build with this pin map for Ethernet. The current
+packages are built from official MeatLoaf commit
+[`1afd1c35`](https://github.com/idolpx/meatloaf/commit/1afd1c35ac1b04948da6dad4a775ffa20e8a608c)
+with the upstream `clauss-v1_1-n8r8` and `clauss-v1_1-n16r8` environments.
+Download the [current v1.1 firmware release](https://github.com/LeshanDaFo/Meatloaf-Hardware-ClausS/releases/tag/pcb-v1.1-fw-20261206-upstream)
+or select the matching board in this repository's Web Flasher.
 
 | Module | Flash | PSRAM | Web interface |
 | --- | ---: | ---: | --- |
 | N8R8 | 8 MB | 8 MB | Not included |
 | N16R8 | 16 MB | 8 MB | Included |
 
-Both packages use the standard Meatloaf LittleFS image. The release includes
-SHA-256 checksums and the corresponding source.
+Both packages use the standard MeatLoaf LittleFS image. The packages and their
+partition layouts were built and statically validated. The N8R8 package has
+not been tested on hardware because no N8R8 board was available. See the
+[release notes](RELEASE-NOTES-20261206-UPSTREAM.md) and
+[SHA-256 checksums](SHA256SUMS-20261206-UPSTREAM.txt) for details.

@@ -10,10 +10,23 @@ The underlying Meatloaf firmware project is maintained at [idolpx/meatloaf](http
 | --- | --- | --- | --- |
 | PCB v1.0, N8R8 | `meatloaf-claus-s3-pcb-v1_0-n8r8` | 8 MB | 8 MB |
 | PCB v1.0, N16R8 | `meatloaf-claus-s3-pcb-v1_0-n16r8` | 16 MB | 8 MB |
-| PCB v1.1a / v1.1b / v1.1d, N8R8 | `meatloaf-claus-s3-pcb-v1_1-n8r8` | 8 MB | 8 MB |
-| PCB v1.1a / v1.1b / v1.1d, N16R8 | `meatloaf-claus-s3-pcb-v1_1-n16r8` | 16 MB | 8 MB |
+| PCB v1.1a / v1.1b / v1.1d, N8R8 | `clauss-v1_1-n8r8` | 8 MB | 8 MB |
+| PCB v1.1a / v1.1b / v1.1d, N16R8 | `clauss-v1_1-n16r8` | 16 MB | 8 MB |
 
 These are the **intended environment names**. Publish binaries only after their configuration and partition layout have been verified for the target hardware.
+
+## PCB v1.1 firmware packages
+
+The current v1.1 packages are built from official MeatLoaf commit `1afd1c35`
+with the upstream board environments. Both package layouts were statically
+validated; N8R8 hardware was not available for a device test.
+
+| Package set | N8R8 | N16R8 | Status |
+| --- | --- | --- | --- |
+| 2026-12-06 upstream update | `clauss-v1_1-n8r8-1afd1c35ac1b04948da6dad4a775ffa20e8a608c.zip` | `clauss-v1_1-n16r8-1afd1c35ac1b04948da6dad4a775ffa20e8a608c.zip` | Built and statically verified |
+
+See the [v1.1 release notes](v1.1/RELEASE-NOTES-20261206-UPSTREAM.md)
+and [SHA-256 checksums](v1.1/SHA256SUMS-20261206-UPSTREAM.txt).
 
 ## PCB v1.0 firmware packages
 
@@ -62,8 +75,8 @@ verify it against the following mapping whenever possible:
 | --- | --- | --- |
 | PCB v1.0 | ESP32-S3 with 8 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_0-n8r8` |
 | PCB v1.0 | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_0-n16r8` |
-| PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 8 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_1-n8r8` |
-| PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_1-n16r8` |
+| PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 8 MB flash and 8 MB PSRAM | `clauss-v1_1-n8r8` |
+| PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `clauss-v1_1-n16r8` |
 
 Check [v1.1 SPI compatibility](v1.1/README.md#spi3-hardware) before selecting
 a package. The current v1.1 hardware designs use dedicated W5500 SPI3.
