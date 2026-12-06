@@ -16,7 +16,7 @@ Hardware/
 │   └── Production/   # PCB manufacturing and assembly files, including Gerbers and BOMs
 ├── PCB-v1.1a/
 ├── PCB-v1.1b/
-├── Archive/PCB-v1.1c/
+├── Archive/PCB-v1.1c/ # Rejected, non-functional prototype; do not build
 ├── PCB-v1.1d/
 │   ├── README.md     # Revision-specific design and validation status
 │   ├── 3D/           # Complete mechanical STEP assembly
@@ -42,7 +42,7 @@ Hardware/
 
 ![Meatloaf PCB v1.1d](PCB-v1.1d/Images/PCB-v1.1d-KiCad-3D-perspective.png)
 
-Archived hardware: [PCB v1.1c](Archive/PCB-v1.1c/README.md).
+Rejected prototype: [PCB v1.1c is non-functional and must not be built](Archive/PCB-v1.1c/README.md).
 
 Each revision directory is self-contained and normally uses the following
 structure:

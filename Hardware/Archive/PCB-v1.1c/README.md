@@ -1,9 +1,12 @@
-# Meatloaf PCB v1.1c (archived)
+# Meatloaf PCB v1.1c — rejected, non-functional prototype
 
-Retained for existing boards. The RGB transistor stage did not drive the tested
-WS2812B LEDs correctly. Use [PCB v1.1d](../../PCB-v1.1d/README.md) for new builds.
-The proposed retrofit uses a SN74AHCT1G125; a completed v1.1c retrofit has not yet
-been documented as tested.
+> **WARNING — DO NOT MANUFACTURE OR ASSEMBLE PCB v1.1c.** This revision is not
+> functional as designed and is retained only as development history. Its
+> production files are unvalidated and must not be used to order boards.
+
+The RGB transistor stage does not drive the tested WS2812B LEDs correctly. A
+proposed SN74AHCT1G125 retrofit was never documented as a completed and tested
+v1.1c repair. Use [PCB v1.1d](../../PCB-v1.1d/README.md) instead.
 
 PCB v1.1c retains the 74LVC541A IEC input buffer and BC847BS
 open-collector output stages of v1.1b. It adds a USB-C power input,
@@ -37,7 +40,12 @@ The IEC, SD, W5500 and RGB GPIO assignments match the
 
 ## Design files
 
+The following material is retained only to document the rejected prototype. It
+is not a supported or buildable hardware release.
+
 - [KiCad project](KiCad/Meatloaf.kicad_pro)
 - [STEP assembly](3D/Meatloaf-PCB-v1.1c-Assembly.step)
-- [Manufacturing files](Production/)
 - [Component datasheets](PDF/)
+
+The archived `Production/` directory is intentionally not linked as a build
+resource. Its contents are unvalidated and must not be used for manufacturing.

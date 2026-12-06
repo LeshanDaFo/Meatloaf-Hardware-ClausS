@@ -50,7 +50,7 @@ with a 74AHCT1G125 data buffer.
 
 ![PCB v1.1d with two Commodore IEC DIN sockets in the foreground](Hardware/PCB-v1.1d/Images/PCB-v1.1d-IEC-perspective.png)
 
-Archived hardware: [PCB v1.1c](Hardware/Archive/PCB-v1.1c/README.md).
+Rejected prototype: [PCB v1.1c is non-functional and must not be built](Hardware/Archive/PCB-v1.1c/README.md).
 
 ## Getting started
 
@@ -139,7 +139,7 @@ Future published hardware revisions will continue to use separate directories.
 | Date | Revision | Summary |
 | --- | --- | --- |
 | 2026-10-21 | PCB v1.0 | Initial published hardware revision with KiCad sources, schematic PDF, PCB images, 3D assembly, production files, and N8R8/N16R8 firmware packages |
-| 2026-11-11 | PCB v1.1a, v1.1b and v1.1c | Dedicated W5500 SPI3 bus, updated KiCad projects, manufacturing files, and 3D assets |
+| 2026-11-11 | PCB v1.1a and v1.1b; rejected PCB v1.1c prototype | Dedicated W5500 SPI3 bus and updated hardware designs; v1.1c was rejected because its RGB output stage is not functional |
 | 2026-11-21 | PCB v1.1d | Updated RGB data buffer and hardware files |
 
 Each hardware revision has its own technical documentation.
