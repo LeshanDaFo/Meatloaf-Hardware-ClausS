@@ -9,13 +9,13 @@ from urllib.request import urlopen
 from zipfile import ZipFile
 
 RELEASES = "https://github.com/LeshanDaFo/Meatloaf-Hardware-ClausS/releases/download"
-V11_COMMIT = "1afd1c35ac1b04948da6dad4a775ffa20e8a608c"
-V11_TAG = "pcb-v1.1-fw-20261206-upstream"
+V11_COMMIT = "8a4e2111687c97af659c954ff9381d63f284b297"
+V11_TAG = "pcb-v1.1-fw-20261206-root-button"
 CHECKSUMS = {
     ("v1.0", "n8r8"): "313cc5f8f5ba9d7ec5d6a6621394a7f2aaceb88999010a334d9d0aff28fca000",
     ("v1.0", "n16r8"): "af235b785f90350310cf9dca61a3ee371eb0d0a20708bd23858ea946089370ca",
-    ("v1.1", "n8r8"): "a208aef538f660793f45b7adf3b2b61194b1cddc345c8be7a5432ccd400ed30e",
-    ("v1.1", "n16r8"): "a7b44bfa43233c952b14d74ee188cd2249390a8a6ded56634971420171c67a1b",
+    ("v1.1", "n8r8"): "36ca365c6029deb5c65e1e8a8b82988b97e8bd77dc59520270799517e925a303",
+    ("v1.1", "n16r8"): "11b42502664fa0a24d5fbb914eb445b56764608976cb0f2e91baff40633f87b8",
 }
 OUTPUT = Path(__file__).resolve().parent / "firmware"
 

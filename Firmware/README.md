@@ -49,16 +49,18 @@ These are the **intended environment names**. Publish binaries only after their 
 
 ## PCB v1.1 firmware packages
 
-The current v1.1 packages are built from official MeatLoaf commit `1afd1c35`
-with the upstream board environments. Both package layouts were statically
-validated; N8R8 hardware was not available for a device test.
+The current v1.1 packages are built from fork commit `8a4e2111`, based on
+official MeatLoaf commit `1afd1c35`, with the upstream board environments. The
+fork commit makes the root button act on the first active IEC drive instead of
+being hard-coded to device 8. Both package layouts were statically validated;
+N8R8 hardware was not available for a device test.
 
 | Package set | N8R8 | N16R8 | Status |
 | --- | --- | --- | --- |
-| 2026-12-06 upstream update | `clauss-v1_1-n8r8-1afd1c35ac1b04948da6dad4a775ffa20e8a608c.zip` | `clauss-v1_1-n16r8-1afd1c35ac1b04948da6dad4a775ffa20e8a608c.zip` | Built and statically verified |
+| 2026-12-06 root-button update | `clauss-v1_1-n8r8-8a4e2111687c97af659c954ff9381d63f284b297.zip` | `clauss-v1_1-n16r8-8a4e2111687c97af659c954ff9381d63f284b297.zip` | Built and statically verified |
 
-See the [v1.1 release notes](v1.1/RELEASE-NOTES-20261206-UPSTREAM.md)
-and [SHA-256 checksums](v1.1/SHA256SUMS-20261206-UPSTREAM.txt).
+See the [v1.1 release notes](v1.1/RELEASE-NOTES-20261206-ROOT-BUTTON.md)
+and [SHA-256 checksums](v1.1/SHA256SUMS-20261206-ROOT-BUTTON.txt).
 
 ## PCB v1.0 firmware packages
 
