@@ -12,9 +12,11 @@ RELEASES = "https://github.com/LeshanDaFo/Meatloaf-Hardware-ClausS/releases/down
 V11_COMMIT = "8a4e2111687c97af659c954ff9381d63f284b297"
 V11_TAG = "pcb-v1.1-fw-20261206-root-button"
 V11_N32_TAG = "pcb-v1.1-fw-20261207-n32r16v"
+V10_N32_TAG = "pcb-v1.0-fw-20261207-n32r16v"
 CHECKSUMS = {
     ("v1.0", "n8r8"): "313cc5f8f5ba9d7ec5d6a6621394a7f2aaceb88999010a334d9d0aff28fca000",
     ("v1.0", "n16r8"): "af235b785f90350310cf9dca61a3ee371eb0d0a20708bd23858ea946089370ca",
+    ("v1.0", "n32r16v"): "9a38e074d8e4391959af04d7f456e9fd74e71f0866da0c338fe5925adcb48c33",
     ("v1.1", "n8r8"): "36ca365c6029deb5c65e1e8a8b82988b97e8bd77dc59520270799517e925a303",
     ("v1.1", "n16r8"): "11b42502664fa0a24d5fbb914eb445b56764608976cb0f2e91baff40633f87b8",
     ("v1.1", "n32r16v"): "4b301bdcdd41d4ee598f188625812ae53bfdceee01d5a79514cda0b2a2f0abf5",
@@ -29,8 +31,12 @@ def require(condition, message):
 
 def prepare(board, module, checksum, packages):
     if board == "v1.0":
-        tag = "pcb-v1.0-fw-20261029-sd-crc"
-        filename = f"meatloaf.meatloaf-claus-s3-pcb-v1_0-{module}.20261029.06.zip"
+        if module == "n32r16v":
+            tag = V10_N32_TAG
+            filename = "meatloaf.meatloaf-claus-s3-pcb-v1_0-n32r16v.20261207.20.zip"
+        else:
+            tag = "pcb-v1.0-fw-20261029-sd-crc"
+            filename = f"meatloaf.meatloaf-claus-s3-pcb-v1_0-{module}.20261029.06.zip"
     elif module == "n32r16v":
         tag = V11_N32_TAG
         filename = "meatloaf.clauss-v1_1-n32r16v.20261207.17.zip"

@@ -41,6 +41,11 @@ and PSRAM capacity separately and use the
 [firmware instructions](../../Firmware/README.md) to select the correct
 firmware package.
 
+An N32R16V firmware package is available for the first hardware test on PCB
+v1.0. Its build, package and partition layout are statically verified, but its
+PCB v1.0 hardware behavior must not be marked as confirmed until that test has
+passed.
+
 ## Module placement
 
 1. Disconnect USB, IEC, and every other power source.

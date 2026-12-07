@@ -6,7 +6,7 @@ const installer = document.querySelector("esp-web-install-button");
 const download = document.querySelector("#download");
 
 async function init() {
-  const response = await fetch("./firmware/catalog.json?v=20261207-n32r16v", {
+  const response = await fetch("./firmware/catalog.json?v=20261207-v10-n32r16v", {
     cache: "no-store",
   });
   if (!response.ok) throw new Error("Firmware catalog missing");

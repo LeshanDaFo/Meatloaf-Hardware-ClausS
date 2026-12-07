@@ -18,7 +18,7 @@ Open <http://localhost:8765/> in desktop Chrome or Edge. This local server is
 only a preview of the Webflasher and does not publish or modify anything on
 GitHub. The browser loads ESP Web Tools over the internet.
 
-`prepare.py` downloads the five pinned public release ZIPs, verifies their
+`prepare.py` downloads the six pinned public release ZIPs, verifies their
 SHA-256 digests and generates local manifests from the published flash offsets.
 Use `--packages DIRECTORY` to reuse matching ZIPs already downloaded.
 
@@ -27,8 +27,9 @@ Use `--packages DIRECTORY` to reuse matching ZIPs already downloaded.
 For a hardware test, back up LittleFS, install on a v1.0 and a v1.1 board,
 check the serial startup log, and verify SD access and Ethernet where fitted.
 Check the web interface on N16R8 and N32R16V. The same v1.1 packages cover
-v1.1a, v1.1b and v1.1d. N32R16V is supported only by the v1.1 carrier family;
-the Webflasher rejects the unsupported PCB v1.0 and N32R16V combination.
+v1.1a, v1.1b and v1.1d. The PCB v1.0 N32R16V package is published for its
+first hardware flash test and must remain documented as unverified until that
+test has passed.
 
 GitHub Pages deploys this directory through the Webflasher workflow. Update the
 pinned release and checksums in `prepare.py` only after approving and publishing

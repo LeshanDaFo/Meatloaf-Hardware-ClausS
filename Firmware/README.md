@@ -34,8 +34,7 @@ devices may also need configuration.
 
 **Warning:** Select only the exact carrier family and memory variant. N8R8,
 N16R8 and N32R16V use different partition layouts, and PCB v1.0 and PCB v1.1
-use different hardware configurations. N32R16V is supported only for the PCB
-v1.1 family.
+use different hardware configurations.
 
 ## Firmware variants
 
@@ -43,6 +42,7 @@ v1.1 family.
 | --- | --- | --- | --- |
 | PCB v1.0, N8R8 | `meatloaf-claus-s3-pcb-v1_0-n8r8` | 8 MB | 8 MB |
 | PCB v1.0, N16R8 | `meatloaf-claus-s3-pcb-v1_0-n16r8` | 16 MB | 8 MB |
+| PCB v1.0, N32R16V | `meatloaf-claus-s3-pcb-v1_0-n32r16v` | 32 MB | 16 MB |
 | PCB v1.1a / v1.1b / v1.1d, N8R8 | `clauss-v1_1-n8r8` | 8 MB | 8 MB |
 | PCB v1.1a / v1.1b / v1.1d, N16R8 | `clauss-v1_1-n16r8` | 16 MB | 8 MB |
 | PCB v1.1a / v1.1b / v1.1d, N32R16V | `clauss-v1_1-n32r16v` | 32 MB | 16 MB |
@@ -71,6 +71,18 @@ the [N32R16V release notes](v1.1/RELEASE-NOTES-20261207-N32R16V.md) and
 [SHA-256 checksum](v1.1/SHA256SUMS-20261207-N32R16V.txt).
 
 ## PCB v1.0 firmware packages
+
+The N32R16V package dated 2026-12-07 is built from source commit `08992ce8`
+with the PCB v1.0 pin map and the corrected 32 MB partition layout. Its build,
+ZIP structure, flash offsets and complete LittleFS image were verified. The
+first PCB v1.0 hardware flash test is still pending.
+
+| Package set | N32R16V | Status |
+| --- | --- | --- |
+| 2026-12-07 N32R16V test build | `meatloaf.meatloaf-claus-s3-pcb-v1_0-n32r16v.20261207.20.zip` | Built and statically verified; hardware test pending |
+
+See the [N32R16V release notes](v1.0/RELEASE-NOTES-20261207-N32R16V.md) and
+[SHA-256 checksum](v1.0/SHA256SUMS-20261207-N32R16V.txt).
 
 The packages dated `20261029.06` are the current PCB v1.0 firmware update. They
 include the upstream SD-card SPI CRC initialization compatibility fix from
@@ -118,6 +130,7 @@ verify it against the following mapping whenever possible:
 | --- | --- | --- |
 | PCB v1.0 | ESP32-S3 with 8 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_0-n8r8` |
 | PCB v1.0 | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_0-n16r8` |
+| PCB v1.0 | ESP32-S3-WROOM-2 with 32 MB flash and 16 MB PSRAM | `meatloaf-claus-s3-pcb-v1_0-n32r16v` |
 | PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 8 MB flash and 8 MB PSRAM | `clauss-v1_1-n8r8` |
 | PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `clauss-v1_1-n16r8` |
 | PCB v1.1a / v1.1b / v1.1d | ESP32-S3-WROOM-2 with 32 MB flash and 16 MB PSRAM | `clauss-v1_1-n32r16v` |
@@ -281,9 +294,10 @@ prove that the physical module has no PSRAM; check the module marking or vendor
 documentation as well.
 
 Select a firmware package only after identifying both the carrier revision and
-the module's memory variant. The packages provided here target N8R8 and N16R8
-configurations on PCB v1.0, and N8R8, N16R8 and N32R16V on the PCB v1.1
-family. Another physically compatible module is not automatically supported.
+the module's memory variant. The packages provided here target N8R8, N16R8
+and N32R16V configurations on PCB v1.0, and N8R8, N16R8 and N32R16V on the
+PCB v1.1 family. Another physically compatible module is not automatically
+supported.
 
 ## Advanced: Flashing with PlatformIO
 
@@ -301,6 +315,13 @@ pio run -e meatloaf-claus-s3-pcb-v1_0-n16r8 -t uploadfs --upload-port /dev/cu.us
 ```bash
 pio run -e meatloaf-claus-s3-pcb-v1_0-n8r8 -t upload --upload-port /dev/cu.usbserial-0001
 pio run -e meatloaf-claus-s3-pcb-v1_0-n8r8 -t uploadfs --upload-port /dev/cu.usbserial-0001
+```
+
+**PCB v1.0 — N32R16V**
+
+```bash
+pio run -e meatloaf-claus-s3-pcb-v1_0-n32r16v -t upload --upload-port /dev/cu.usbserial-0001
+pio run -e meatloaf-claus-s3-pcb-v1_0-n32r16v -t uploadfs --upload-port /dev/cu.usbserial-0001
 ```
 
 **PCB v1.1 family — N16R8**
