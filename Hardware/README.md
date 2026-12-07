@@ -79,7 +79,8 @@ revision directory as the authoritative source for compatibility and assembly.
 Prebuilt firmware packages and installation information are provided separately
 in [`Firmware/`](../Firmware/README.md). Select a package that matches the
 hardware revision, GPIO configuration, flash capacity, and any other documented
-requirements.
+requirements. The PCB v1.1a, v1.1b and v1.1d family supports the tested
+ESP32-S3-WROOM-2 N32R16V firmware variant in addition to N8R8 and N16R8.
 
 ## License
 

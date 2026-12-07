@@ -57,8 +57,9 @@ Rejected prototype: [PCB v1.1c has incorrect LED GPIO routing and a non-function
 ### Using an assembled board
 
 1. Identify the carrier-board revision: PCB v1.0 or PCB v1.1a, v1.1b or v1.1d.
-2. Read the ESP32-S3 module marking and identify N8R8 or N16R8. Do not infer
-   the flash capacity from the carrier-board silkscreen.
+2. Read the ESP32-S3 module marking and identify N8R8, N16R8 or N32R16V. Do
+   not infer the flash capacity from the carrier-board silkscreen. N32R16V is
+   supported only for the PCB v1.1 family.
 3. Connect the ESP32-S3 programming port with a USB data cable and close any
    serial monitor using that port.
 4. Open the [Meatloaf Carrier Webflasher](https://leshandafo.github.io/Meatloaf-Hardware-ClausS/)

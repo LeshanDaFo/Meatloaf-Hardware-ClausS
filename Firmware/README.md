@@ -14,8 +14,8 @@ in desktop Chrome or Edge. Safari and Firefox do not currently provide the Web
 Serial support required for browser installation.
 
 1. Identify the carrier-board revision: PCB v1.0 or PCB v1.1a, v1.1b or v1.1d.
-2. Read the memory variant printed on the removable ESP32-S3 module: N8R8 or
-   N16R8. Do not infer it from the carrier-board silkscreen; see
+2. Read the memory variant printed on the removable ESP32-S3 module: N8R8,
+   N16R8 or N32R16V. Do not infer it from the carrier-board silkscreen; see
    [Identifying the memory variant](#identifying-the-memory-variant).
 3. Back up any files or configuration stored in internal LittleFS that you
    want to keep. Installation replaces its contents.
@@ -32,9 +32,10 @@ USB-UART drivers may be needed depending on the adapter and operating system
 (for example CP2102 or FT232RQ). On Linux, access permissions for serial
 devices may also need configuration.
 
-**Warning:** Select only the exact carrier family and flash capacity. N8R8 and
-N16R8 use different partition layouts, and PCB v1.0 and PCB v1.1 use different
-hardware configurations.
+**Warning:** Select only the exact carrier family and memory variant. N8R8,
+N16R8 and N32R16V use different partition layouts, and PCB v1.0 and PCB v1.1
+use different hardware configurations. N32R16V is supported only for the PCB
+v1.1 family.
 
 ## Firmware variants
 
@@ -44,6 +45,7 @@ hardware configurations.
 | PCB v1.0, N16R8 | `meatloaf-claus-s3-pcb-v1_0-n16r8` | 16 MB | 8 MB |
 | PCB v1.1a / v1.1b / v1.1d, N8R8 | `clauss-v1_1-n8r8` | 8 MB | 8 MB |
 | PCB v1.1a / v1.1b / v1.1d, N16R8 | `clauss-v1_1-n16r8` | 16 MB | 8 MB |
+| PCB v1.1a / v1.1b / v1.1d, N32R16V | `clauss-v1_1-n32r16v` | 32 MB | 16 MB |
 
 These are the **intended environment names**. Publish binaries only after their configuration and partition layout have been verified for the target hardware.
 
@@ -61,6 +63,12 @@ N8R8 hardware was not available for a device test.
 
 See the [v1.1 release notes](v1.1/RELEASE-NOTES-20261206-ROOT-BUTTON.md)
 and [SHA-256 checksums](v1.1/SHA256SUMS-20261206-ROOT-BUTTON.txt).
+
+The N32R16V package was added on 2026-12-07. Firmware and LittleFS were
+flashed successfully, and the module was then tested on the carrier board with
+microSD, W5500 Ethernet, all five external RGB LEDs and the ROOT button. See
+the [N32R16V release notes](v1.1/RELEASE-NOTES-20261207-N32R16V.md) and
+[SHA-256 checksum](v1.1/SHA256SUMS-20261207-N32R16V.txt).
 
 ## PCB v1.0 firmware packages
 
@@ -97,6 +105,7 @@ layout. In [Espressif's DevKitC-1 ordering table](https://docs.espressif.com/pro
 | `N8R8` | 8 MB | 8 MB |
 | `N16R8V` | 16 MB | 8 MB |
 | `N32R8V` | 32 MB | 8 MB |
+| `N32R16V` | 32 MB | 16 MB |
 
 The additional `V` used by Espressif identifies a 1.8 V flash/PSRAM
 configuration. Third-party board names may use similar suffixes without
@@ -111,6 +120,7 @@ verify it against the following mapping whenever possible:
 | PCB v1.0 | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `meatloaf-claus-s3-pcb-v1_0-n16r8` |
 | PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 8 MB flash and 8 MB PSRAM | `clauss-v1_1-n8r8` |
 | PCB v1.1a / v1.1b / v1.1d | ESP32-S3 with 16 MB flash and 8 MB PSRAM | `clauss-v1_1-n16r8` |
+| PCB v1.1a / v1.1b / v1.1d | ESP32-S3-WROOM-2 with 32 MB flash and 16 MB PSRAM | `clauss-v1_1-n32r16v` |
 
 Check [v1.1 SPI compatibility](v1.1/README.md#spi3-hardware) before selecting
 a package. The current v1.1 hardware designs use dedicated W5500 SPI3.
@@ -119,7 +129,7 @@ PCB v1.0 and the v1.1 family have different GPIO and interface configurations an
 their packages are not interchangeable.
 
 If either memory size is unknown, or if the detected configuration differs
-from both rows, do not select either firmware variant without further
+from the documented rows, do not select a firmware variant without further
 verification.
 
 ### Check the module marking or installed firmware
@@ -271,9 +281,9 @@ prove that the physical module has no PSRAM; check the module marking or vendor
 documentation as well.
 
 Select a firmware package only after identifying both the carrier revision and
-the module's flash capacity. The packages provided here target N8R8 and N16R8
-configurations; another physically compatible DevKitC-1 variant is not
-automatically supported by those packages.
+the module's memory variant. The packages provided here target N8R8 and N16R8
+configurations on PCB v1.0, and N8R8, N16R8 and N32R16V on the PCB v1.1
+family. Another physically compatible module is not automatically supported.
 
 ## Advanced: Flashing with PlatformIO
 
@@ -305,6 +315,13 @@ pio run -e clauss-v1_1-n16r8 -t uploadfs --upload-port /dev/cu.usbserial-0001
 ```bash
 pio run -e clauss-v1_1-n8r8 -t upload --upload-port /dev/cu.usbserial-0001
 pio run -e clauss-v1_1-n8r8 -t uploadfs --upload-port /dev/cu.usbserial-0001
+```
+
+**PCB v1.1 family — N32R16V**
+
+```bash
+pio run -e clauss-v1_1-n32r16v -t upload --upload-port /dev/cu.usbserial-0001
+pio run -e clauss-v1_1-n32r16v -t uploadfs --upload-port /dev/cu.usbserial-0001
 ```
 
 `upload` writes the firmware; `uploadfs` writes the filesystem image, including web-interface assets where provided by the build. A complete installation may require both.

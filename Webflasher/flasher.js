@@ -15,7 +15,10 @@ async function init() {
     const selected = catalog[board.value + "-" + module.value];
     panel.hidden = !selected;
     installer.hidden = !selected || !installerReady;
-    status.textContent = selected ? "" : "Select your board and module.";
+    status.textContent = selected ? "" :
+      (board.value && module.value
+        ? "No firmware package is available for this combination."
+        : "Select your board and module.");
     if (!selected) return;
 
     installer.setAttribute("manifest", selected.manifest);
