@@ -51,24 +51,18 @@ These are the **intended environment names**. Publish binaries only after their 
 
 ## PCB v1.1 firmware packages
 
-The current v1.1 packages are built from fork commit `8a4e2111`, based on
-official MeatLoaf commit `1afd1c35`, with the upstream board environments. The
-fork commit makes the root button act on the first active IEC drive instead of
-being hard-coded to device 8. Both package layouts were statically validated;
-N8R8 hardware was not available for a device test.
+The current packages for all three v1.1 memory variants are built directly from
+official Meatloaf commit `12eb5ea0`, using only the official Carrier Board
+ClausS V1.1 environments. No older local firmware patches are included. The
+firmware reports version `1.4.12eb5ea0`.
 
-| Package set | N8R8 | N16R8 | Status |
-| --- | --- | --- | --- |
-| 2026-12-06 root-button update | `clauss-v1_1-n8r8-8a4e2111687c97af659c954ff9381d63f284b297.zip` | `clauss-v1_1-n16r8-8a4e2111687c97af659c954ff9381d63f284b297.zip` | Built and statically verified |
+| Package set | N8R8 | N16R8 | N32R16V | Status |
+| --- | --- | --- | --- | --- |
+| 2026-12-16 official upstream | `clauss-v1_1-n8r8-12eb5ea0e46d5d384e1b427c6fe6c765fc81e860.zip` | `clauss-v1_1-n16r8-12eb5ea0e46d5d384e1b427c6fe6c765fc81e860.zip` | `clauss-v1_1-n32r16v-12eb5ea0e46d5d384e1b427c6fe6c765fc81e860.zip` | Built and structurally verified |
 
-See the [v1.1 release notes](v1.1/RELEASE-NOTES-20261206-ROOT-BUTTON.md)
-and [SHA-256 checksums](v1.1/SHA256SUMS-20261206-ROOT-BUTTON.txt).
-
-The N32R16V package was added on 2026-12-07. Firmware and LittleFS were
-flashed successfully, and the module was then tested on the carrier board with
-microSD, W5500 Ethernet, all five external RGB LEDs and the ROOT button. See
-the [N32R16V release notes](v1.1/RELEASE-NOTES-20261207-N32R16V.md) and
-[SHA-256 checksum](v1.1/SHA256SUMS-20261207-N32R16V.txt).
+See the [current v1.1 release notes](v1.1/RELEASE-NOTES-20261216-UPSTREAM-12EB5EA0.md)
+and [SHA-256 checksums](v1.1/SHA256SUMS-20261216-UPSTREAM-12EB5EA0.txt).
+Older v1.1 packages remain available in GitHub Releases as historical builds.
 
 ## PCB v1.0 firmware packages
 

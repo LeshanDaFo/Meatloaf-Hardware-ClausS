@@ -1,38 +1,42 @@
 # Meatloaf PCB v1.1 firmware
 
-## SPI3 hardware
+## Current release
 
-The current PCB v1.1a, v1.1b and v1.1d designs use dedicated W5500 SPI3
-with SCK on GPIO39, MISO on GPIO40 and MOSI on GPIO41. The SD card uses SPI2.
-These boards require a v1.1 build with this pin map for Ethernet. The N8R8 and
-N16R8 packages are built from
-[`8a4e2111`](https://github.com/LeshanDaFo/Meatloaf-Carrier-Firmware/commit/8a4e2111687c97af659c954ff9381d63f284b297),
-based on official MeatLoaf commit
-[`1afd1c35`](https://github.com/idolpx/meatloaf/commit/1afd1c35ac1b04948da6dad4a775ffa20e8a608c),
-with the `clauss-v1_1-n8r8` and `clauss-v1_1-n16r8` environments. The local
-fix makes the root button act on the first active IEC drive instead of being
-hard-coded to device 8.
-Download the [N8R8/N16R8 firmware release](https://github.com/LeshanDaFo/Meatloaf-Hardware-ClausS/releases/tag/pcb-v1.1-fw-20261206-root-button)
-or select the matching board in this repository's Web Flasher. N32R16V uses
-the separately built package documented below.
+The current N8R8, N16R8 and N32R16V packages are built directly from official
+Meatloaf commit
+[`12eb5ea0`](https://github.com/idolpx/meatloaf/commit/12eb5ea0e46d5d384e1b427c6fe6c765fc81e860).
+They use only the official Carrier Board ClausS V1.1 pin map, board settings,
+PlatformIO environments and partition layouts. No older local firmware patches
+are included.
 
-| Module | Flash | PSRAM | Web interface |
+Download the
+[current V1.1 firmware release](https://github.com/LeshanDaFo/Meatloaf-Hardware-ClausS/releases/tag/pcb-v1.1-fw-20261216-12eb5ea0)
+or select the matching V1.1 board and module in this repository's Webflasher.
+
+| Module | Flash | PSRAM | Web interface in LittleFS |
 | --- | ---: | ---: | --- |
 | N8R8 | 8 MB | 8 MB | Not included |
 | N16R8 | 16 MB | 8 MB | Included |
 | N32R16V | 32 MB | 16 MB | Included |
 
-All packages use the MeatLoaf LittleFS image. The N8R8 and N16R8 packages and their
-partition layouts were built and statically validated. The N8R8 package has
-not been tested on hardware because no N8R8 board was available. See the
-[release notes](RELEASE-NOTES-20261206-ROOT-BUTTON.md) and
-[SHA-256 checksums](SHA256SUMS-20261206-ROOT-BUTTON.txt) for details.
+The web interface can also be installed in the `.www` directory on the SD
+card. Meatloaf checks the SD card first and falls back to internal LittleFS if
+no `.www` directory is found.
 
-The N32R16V package was built separately on 2026-12-07. Firmware and LittleFS
-were flashed successfully to an ESP32-S3-WROOM-2 N32R16V module. After fitting
-the module to the carrier board, microSD, W5500 Ethernet, all five external RGB
-LEDs and the ROOT button were confirmed working. Download the
-[N32R16V firmware release](https://github.com/LeshanDaFo/Meatloaf-Hardware-ClausS/releases/tag/pcb-v1.1-fw-20261207-n32r16v),
-or see the
-[N32R16V release notes](RELEASE-NOTES-20261207-N32R16V.md) and
-[SHA-256 checksum](SHA256SUMS-20261207-N32R16V.txt).
+See the [release notes](RELEASE-NOTES-20261216-UPSTREAM-12EB5EA0.md) and
+[SHA-256 checksums](SHA256SUMS-20261216-UPSTREAM-12EB5EA0.txt) for package and
+validation details.
+
+## Hardware scope
+
+The current PCB v1.1a, v1.1b and v1.1d designs use dedicated W5500 SPI3 with
+SCK on GPIO39, MISO on GPIO40 and MOSI on GPIO41. The SD card uses SPI2. The
+same firmware packages cover all three supported V1.1 revisions.
+
+PCB v1.1c is an unsupported, rejected prototype and is not covered by these
+packages.
+
+## Installation warning
+
+Installation replaces the internal LittleFS contents. Back up any files you
+want to keep before flashing.

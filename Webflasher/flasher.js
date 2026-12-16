@@ -1,7 +1,7 @@
 import {
   REQUIRED_FILES,
   validateFirmwarePackage,
-} from "./firmware-package.mjs?v=20261216-local-zip";
+} from "./firmware-package.mjs?v=20261216-firmware-12eb5ea0";
 
 const board = document.querySelector("#board");
 const module = document.querySelector("#module");
@@ -186,7 +186,7 @@ async function init() {
   window.addEventListener("beforeunload", releaseLocalUrls);
 
   try {
-    const response = await fetch("./firmware/catalog.json?v=20261216-local-zip", {
+    const response = await fetch("./firmware/catalog.json?v=20261216-firmware-12eb5ea0", {
       cache: "no-store",
     });
     if (!response.ok) throw new Error("Firmware catalog missing");
