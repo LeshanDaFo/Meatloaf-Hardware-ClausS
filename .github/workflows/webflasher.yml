@@ -27,7 +27,7 @@ jobs:
       - name: Stage the webflasher
         run: |
           mkdir site
-          cp Webflasher/index.html Webflasher/style.css Webflasher/flasher.js site/
+          cp Webflasher/index.html Webflasher/style.css Webflasher/flasher.js Webflasher/firmware-package.mjs site/
           cp -r Webflasher/firmware site/
       - uses: actions/upload-pages-artifact@v4
         with:
