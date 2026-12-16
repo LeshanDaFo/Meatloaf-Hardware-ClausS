@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meatloaf Carrier Board Web Flasher</title>
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="flasher.js?v=20261216-firmware-12eb5ea0"></script>
+  <script type="module" src="flasher.js?v=20261216-firmware-source"></script>
 </head>
 <body>
   <main>
@@ -28,8 +28,15 @@
         </select>
       </label>
     </div>
-    <div class="local-choice">
-      <p class="choice-divider">or</p>
+    <div class="source-choice">
+      <label>Firmware source
+        <select id="firmware-source">
+          <option value="latest" selected>Latest firmware</option>
+          <option value="local">Local firmware package</option>
+        </select>
+      </label>
+    </div>
+    <div id="local-choice" class="local-choice" hidden>
       <label>Local firmware package
         <input id="local-package" type="file" accept=".zip,application/zip">
       </label>

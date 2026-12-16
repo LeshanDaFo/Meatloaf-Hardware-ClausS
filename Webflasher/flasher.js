@@ -1,10 +1,12 @@
 import {
   REQUIRED_FILES,
   validateFirmwarePackage,
-} from "./firmware-package.mjs?v=20261216-firmware-12eb5ea0";
+} from "./firmware-package.mjs?v=20261216-firmware-source";
 
 const board = document.querySelector("#board");
 const module = document.querySelector("#module");
+const firmwareSource = document.querySelector("#firmware-source");
+const localChoice = document.querySelector("#local-choice");
 const localPackage = document.querySelector("#local-package");
 const status = document.querySelector("#status");
 const panel = document.querySelector("#package");
@@ -67,10 +69,26 @@ function showCatalogSelection() {
     ? "Firmware catalog unavailable. Local firmware packages can still be selected."
     : board.value && module.value
       ? "No firmware package is available for this combination."
-      : "Select your board and module, or choose a local firmware package.";
+      : "Select your board and module.";
 }
 
 function selectCatalogFirmware() {
+  if (firmwareSource.value === "latest") showCatalogSelection();
+}
+
+function showLocalSelection() {
+  showSelection(localSelection);
+  if (!localSelection) status.textContent = "Select a local firmware package.";
+}
+
+function selectFirmwareSource() {
+  const useLocalPackage = firmwareSource.value === "local";
+  localChoice.hidden = !useLocalPackage;
+  if (useLocalPackage) {
+    showLocalSelection();
+    return;
+  }
+
   releaseLocalUrls();
   localPackage.value = "";
   showCatalogSelection();
@@ -139,7 +157,7 @@ async function selectLocalFirmware() {
   const file = localPackage.files[0];
   if (!file) {
     releaseLocalUrls();
-    showCatalogSelection();
+    showLocalSelection();
     return;
   }
 
@@ -148,20 +166,18 @@ async function selectLocalFirmware() {
   status.textContent = "Checking local firmware package…";
   try {
     localSelection = await readLocalPackage(file);
-    board.value = "";
-    module.value = "";
     showSelection(localSelection);
   } catch (error) {
     console.error(error);
     releaseLocalUrls();
     localPackage.value = "";
-    showCatalogSelection();
+    showSelection(null);
     status.textContent = `Local firmware package rejected: ${error.message}`;
   }
 }
 
 function refreshSelection() {
-  if (localSelection) showSelection(localSelection);
+  if (firmwareSource.value === "local") showLocalSelection();
   else showCatalogSelection();
 }
 
@@ -175,13 +191,16 @@ async function enableInstaller() {
   } catch (error) {
     console.error(error);
     status.textContent = "Browser installer unavailable." +
-      (catalogSelection() ? " The ZIP download is available." : "");
+      (firmwareSource.value === "latest" && catalogSelection()
+        ? " The ZIP download is available."
+        : "");
   }
 }
 
 async function init() {
   board.addEventListener("change", selectCatalogFirmware);
   module.addEventListener("change", selectCatalogFirmware);
+  firmwareSource.addEventListener("change", selectFirmwareSource);
   localPackage.addEventListener("change", selectLocalFirmware);
   window.addEventListener("beforeunload", releaseLocalUrls);
 
