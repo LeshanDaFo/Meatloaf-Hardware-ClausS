@@ -1,7 +1,8 @@
 import {
   REQUIRED_FILES,
+  crc32,
   validateFirmwarePackage,
-} from "./firmware-package.mjs?v=20261216-firmware-source";
+} from "./firmware-package.mjs?v=20261216-local-performance";
 
 const board = document.querySelector("#board");
 const module = document.querySelector("#module");
@@ -107,7 +108,7 @@ async function loadZipLibrary() {
 async function readLocalPackage(file) {
   if (file.size > 64 * 1024 * 1024) throw new Error("Firmware ZIP is larger than 64 MB.");
   const JSZip = await loadZipLibrary();
-  const archive = await JSZip.loadAsync(file, { checkCRC32: true });
+  const archive = await JSZip.loadAsync(file);
   const releaseEntry = archive.file("release.json");
   if (!releaseEntry) throw new Error("Firmware package is missing release.json.");
 
@@ -119,10 +120,18 @@ async function readLocalPackage(file) {
   }
 
   const files = new Map();
-  for (const filename of REQUIRED_FILES) {
+  for (const [index, filename] of REQUIRED_FILES.entries()) {
     const entry = archive.file(filename);
     if (!entry || entry.dir) throw new Error(`Firmware package is missing ${filename}.`);
-    files.set(filename, await entry.async("uint8array"));
+    const data = await entry.async("uint8array", ({ percent }) => {
+      status.textContent = `Checking ${filename} (${index + 1}/${REQUIRED_FILES.length})… ${Math.round(percent)}%`;
+    });
+    if (!entry._data || !Number.isInteger(entry._data.crc32) ||
+        crc32(data) !== (entry._data.crc32 >>> 0)) {
+      throw new Error(`Firmware package contains corrupted data in ${filename}.`);
+    }
+    files.set(filename, data);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
   const validated = validateFirmwarePackage(release, files);
@@ -164,6 +173,7 @@ async function selectLocalFirmware() {
   panel.hidden = true;
   installer.hidden = true;
   status.textContent = "Checking local firmware package…";
+  await new Promise((resolve) => requestAnimationFrame(resolve));
   try {
     localSelection = await readLocalPackage(file);
     showSelection(localSelection);

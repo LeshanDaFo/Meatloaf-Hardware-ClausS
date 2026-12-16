@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { REQUIRED_FILES, validateFirmwarePackage } from "../firmware-package.mjs";
+import { REQUIRED_FILES, crc32, validateFirmwarePackage } from "../firmware-package.mjs";
+
+test("calculates the ZIP CRC-32 value used for package integrity checks", () => {
+  assert.equal(crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
+});
 
 function partitionTable(flashSize = 8 * 1024 * 1024) {
   const bytes = new Uint8Array(0x1000);
