@@ -7,10 +7,16 @@ h2 { font-size: 1.25rem; }
 .subtitle { color: #3c5650; margin-bottom: 2rem; }
 .choices, .actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 .choices { margin-bottom: 1rem; }
+.local-choice { margin: 0 0 1.25rem; padding-top: .25rem; border-top: 1px solid #d5e0dc; }
+.local-choice label { display: block; max-width: 30rem; }
+.choice-divider { margin: -.9rem 0 .45rem; width: 2.5rem; background: #fff; color: #526b61; text-align: center; }
+.help { margin: .45rem 0 0; color: #526b61; font-size: .92rem; }
 label { flex: 1 1 14rem; font-weight: 650; }
-select, button { display: block; margin-top: .35rem; padding: .7rem; border: 1px solid #526b61; border-radius: .35rem; font: inherit; }
+select, input[type="file"], button { display: block; margin-top: .35rem; padding: .7rem; border: 1px solid #526b61; border-radius: .35rem; font: inherit; }
 select { width: 100%; background: #fff; color: inherit; }
+input[type="file"] { width: 100%; background: #fff; color: inherit; font-weight: 400; }
 button { background: #14664e; color: #fff; cursor: pointer; }
 a { color: #14664e; }
+code { font-size: .95em; }
 section { padding: 1.25rem; background: #eef5f1; }
 [hidden] { display: none !important; }

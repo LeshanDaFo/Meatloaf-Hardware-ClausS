@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meatloaf Carrier Board Web Flasher</title>
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="flasher.js?v=20261207-v10-n32r16v"></script>
+  <script type="module" src="flasher.js?v=20261216-local-zip"></script>
 </head>
 <body>
   <main>
@@ -28,11 +28,19 @@
         </select>
       </label>
     </div>
+    <div class="local-choice">
+      <p class="choice-divider">or</p>
+      <label>Local firmware package
+        <input id="local-package" type="file" accept=".zip,application/zip">
+      </label>
+      <p class="help">Select a Meatloaf firmware ZIP containing release.json and its binary images.</p>
+    </div>
     <p>Check the module marking before installing. Connect the board with a USB data cable and close any serial monitor.</p>
     <p id="status" role="status">Loading firmware catalog…</p>
     <section id="package" hidden aria-label="Selected firmware">
       <h2 id="name"></h2>
       <p id="details"></p>
+      <p>The web interface can also be installed in the <code>.www</code> directory on the SD card. Meatloaf checks the SD card first and falls back to the internal LittleFS if no <code>.www</code> directory is found.</p>
       <p>Installation replaces the internal LittleFS contents. Back up any files you want to keep.</p>
       <div class="actions">
         <esp-web-install-button hidden>

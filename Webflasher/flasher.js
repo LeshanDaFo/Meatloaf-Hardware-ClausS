@@ -1,52 +1,203 @@
+import {
+  REQUIRED_FILES,
+  validateFirmwarePackage,
+} from "./firmware-package.mjs?v=20261216-local-zip";
+
 const board = document.querySelector("#board");
 const module = document.querySelector("#module");
+const localPackage = document.querySelector("#local-package");
 const status = document.querySelector("#status");
 const panel = document.querySelector("#package");
 const installer = document.querySelector("esp-web-install-button");
 const download = document.querySelector("#download");
+const name = document.querySelector("#name");
+const details = document.querySelector("#details");
 
-async function init() {
-  const response = await fetch("./firmware/catalog.json?v=20261207-v10-n32r16v", {
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error("Firmware catalog missing");
-  const catalog = await response.json();
-  let installerReady = false;
+let catalog = {};
+let catalogAvailable = false;
+let installerReady = false;
+let localSelection = null;
+let localUrls = [];
+let zipLibraryPromise;
 
-  function update() {
-    const selected = catalog[board.value + "-" + module.value];
-    panel.hidden = !selected;
-    installer.hidden = !selected || !installerReady;
-    status.textContent = selected ? "" :
-      (board.value && module.value
-        ? "No firmware package is available for this combination."
-        : "Select your board and module.");
-    if (!selected) return;
-
-    installer.setAttribute("manifest", selected.manifest);
-    download.href = selected.download;
-    document.querySelector("#name").textContent = selected.name;
-    document.querySelector("#details").textContent = selected.version + " · " +
-      (selected.web ? "Web interface included" : "Web interface not included");
-    if (!installerReady) {
-      status.textContent = "Browser installation requires Web Serial and ESP Web Tools. The ZIP download is available.";
-    }
-  }
-
-  board.addEventListener("change", update);
-  module.addEventListener("change", update);
-  update();
-
-  if (!window.isSecureContext || !("serial" in navigator)) return;
-  await import("https://unpkg.com/esp-web-tools@10.1.1/dist/web/install-button.js?module");
-  await customElements.whenDefined("esp-web-install-button");
-  installerReady = true;
-  update();
+function releaseLocalUrls() {
+  for (const url of localUrls) URL.revokeObjectURL(url);
+  localUrls = [];
+  localSelection = null;
 }
 
-init().catch((error) => {
-  console.error(error);
-  status.textContent = panel.hidden
-    ? "Firmware catalog unavailable. Run prepare.py and reload."
-    : "Browser installer unavailable. You can download the selected ZIP.";
-});
+function showSelection(selected) {
+  panel.hidden = !selected;
+  installer.hidden = !selected || !installerReady;
+  if (!selected) {
+    installer.removeAttribute("manifest");
+    return;
+  }
+
+  installer.setAttribute("manifest", selected.manifest);
+  name.textContent = selected.name;
+  details.textContent = selected.details;
+  download.hidden = !selected.download;
+  if (selected.download) download.href = selected.download;
+  else download.removeAttribute("href");
+
+  status.textContent = installerReady ? "" :
+    "Browser installation requires Web Serial and ESP Web Tools." +
+    (selected.download ? " The ZIP download is available." : "");
+}
+
+function catalogSelection() {
+  const selected = catalog[board.value + "-" + module.value];
+  if (!selected) return null;
+  return {
+    manifest: selected.manifest,
+    download: selected.download,
+    name: selected.name,
+    details: selected.version + " · " + (selected.web
+      ? "Web interface included in LittleFS"
+      : "Web interface not included in LittleFS"),
+  };
+}
+
+function showCatalogSelection() {
+  const selected = catalogSelection();
+  showSelection(selected);
+  if (selected) return;
+  status.textContent = !catalogAvailable
+    ? "Firmware catalog unavailable. Local firmware packages can still be selected."
+    : board.value && module.value
+      ? "No firmware package is available for this combination."
+      : "Select your board and module, or choose a local firmware package.";
+}
+
+function selectCatalogFirmware() {
+  releaseLocalUrls();
+  localPackage.value = "";
+  showCatalogSelection();
+}
+
+async function loadZipLibrary() {
+  if (!zipLibraryPromise) {
+    zipLibraryPromise = import("https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm")
+      .then((library) => library.default || library.JSZip);
+  }
+  const JSZip = await zipLibraryPromise;
+  if (!JSZip) throw new Error("ZIP reader unavailable.");
+  return JSZip;
+}
+
+async function readLocalPackage(file) {
+  if (file.size > 64 * 1024 * 1024) throw new Error("Firmware ZIP is larger than 64 MB.");
+  const JSZip = await loadZipLibrary();
+  const archive = await JSZip.loadAsync(file, { checkCRC32: true });
+  const releaseEntry = archive.file("release.json");
+  if (!releaseEntry) throw new Error("Firmware package is missing release.json.");
+
+  let release;
+  try {
+    release = JSON.parse(await releaseEntry.async("string"));
+  } catch {
+    throw new Error("release.json is not valid JSON.");
+  }
+
+  const files = new Map();
+  for (const filename of REQUIRED_FILES) {
+    const entry = archive.file(filename);
+    if (!entry || entry.dir) throw new Error(`Firmware package is missing ${filename}.`);
+    files.set(filename, await entry.async("uint8array"));
+  }
+
+  const validated = validateFirmwarePackage(release, files);
+  releaseLocalUrls();
+  const parts = validated.parts.map(({ offset, data }) => {
+    const path = URL.createObjectURL(new Blob([data], { type: "application/octet-stream" }));
+    localUrls.push(path);
+    return { path, offset };
+  });
+  const manifest = {
+    name: validated.description || file.name,
+    version: validated.version,
+    new_install_prompt_erase: true,
+    new_install_improv_wait_time: 0,
+    builds: [{ chipFamily: "ESP32-S3", improv: false, parts }],
+  };
+  const manifestUrl = URL.createObjectURL(new Blob(
+    [JSON.stringify(manifest)],
+    { type: "application/json" },
+  ));
+  localUrls.push(manifestUrl);
+
+  return {
+    manifest: manifestUrl,
+    download: null,
+    name: validated.description || file.name,
+    details: `${validated.version} · Local firmware package · ${validated.flashSize / 1024 / 1024} MB flash`,
+  };
+}
+
+async function selectLocalFirmware() {
+  const file = localPackage.files[0];
+  if (!file) {
+    releaseLocalUrls();
+    showCatalogSelection();
+    return;
+  }
+
+  panel.hidden = true;
+  installer.hidden = true;
+  status.textContent = "Checking local firmware package…";
+  try {
+    localSelection = await readLocalPackage(file);
+    board.value = "";
+    module.value = "";
+    showSelection(localSelection);
+  } catch (error) {
+    console.error(error);
+    releaseLocalUrls();
+    localPackage.value = "";
+    showCatalogSelection();
+    status.textContent = `Local firmware package rejected: ${error.message}`;
+  }
+}
+
+function refreshSelection() {
+  if (localSelection) showSelection(localSelection);
+  else showCatalogSelection();
+}
+
+async function enableInstaller() {
+  if (!window.isSecureContext || !("serial" in navigator)) return;
+  try {
+    await import("https://unpkg.com/esp-web-tools@10.1.1/dist/web/install-button.js?module");
+    await customElements.whenDefined("esp-web-install-button");
+    installerReady = true;
+    refreshSelection();
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Browser installer unavailable." +
+      (catalogSelection() ? " The ZIP download is available." : "");
+  }
+}
+
+async function init() {
+  board.addEventListener("change", selectCatalogFirmware);
+  module.addEventListener("change", selectCatalogFirmware);
+  localPackage.addEventListener("change", selectLocalFirmware);
+  window.addEventListener("beforeunload", releaseLocalUrls);
+
+  try {
+    const response = await fetch("./firmware/catalog.json?v=20261216-local-zip", {
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Firmware catalog missing");
+    catalog = await response.json();
+    catalogAvailable = true;
+  } catch (error) {
+    console.error(error);
+  }
+
+  showCatalogSelection();
+  await enableInstaller();
+}
+
+init();

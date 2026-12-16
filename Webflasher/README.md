@@ -18,6 +18,14 @@ Open <http://localhost:8765/> in desktop Chrome or Edge. This local server is
 only a preview of the Webflasher and does not publish or modify anything on
 GitHub. The browser loads ESP Web Tools over the internet.
 
+The normal board and module selectors use the pinned public releases. A local
+firmware ZIP can be selected instead for an unpublished build. The ZIP must use
+the Meatloaf release format and contain `release.json`, `bootloader.bin`,
+`partitions.bin`, `main.bin`, `update.bin` and `storage.bin`. Before enabling
+installation, the Webflasher validates the file list, flash addresses,
+partition layout, image sizes and complete LittleFS image. Local files remain
+in the browser and are not uploaded to a server.
+
 `prepare.py` downloads the six pinned public release ZIPs, verifies their
 SHA-256 digests and generates local manifests from the published flash offsets.
 Use `--packages DIRECTORY` to reuse matching ZIPs already downloaded.
@@ -34,3 +42,9 @@ test has passed.
 GitHub Pages deploys this directory through the Webflasher workflow. Update the
 pinned release and checksums in `prepare.py` only after approving and publishing
 a new public release.
+
+Run the package validation tests with:
+
+```sh
+node --test tests/firmware-package.test.mjs
+```
