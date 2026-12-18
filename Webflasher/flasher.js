@@ -168,6 +168,19 @@ function finishEspWebToolsDialog(dialog, delay = 0) {
   }, delay);
 }
 
+async function startConfirmedInstallation(dialog) {
+  dialog._startInstall(confirmedErase);
+
+  // Match ESP Web Tools' normal two-step flow: first render the INSTALL
+  // state, which resets its confirmation fields, and only then confirm it.
+  // Calling both methods in the same render cycle leaves the controller in an
+  // inconsistent state and can stall while connecting to the ESP32.
+  await dialog.updateComplete;
+  const start = dialog._confirmInstall();
+  await Promise.all([dialog.updateComplete, start]);
+  detachEspWebToolsDialog(dialog);
+}
+
 function updateInstallProgress(dialog) {
   // ESP Web Tools 10.1.1 keeps the flash state on its dialog but does not
   // expose it as an event on esp-web-install-button. The dependency is pinned,
@@ -187,14 +200,7 @@ function updateInstallProgress(dialog) {
         return;
       }
 
-      dialog._startInstall(confirmedErase);
-      const start = dialog._confirmInstall();
-      // _startInstall() has already queued one Lit render. Wait for that final
-      // render before disabling further renders and closing the modal layer.
-      Promise.resolve(dialog.updateComplete).then(() => {
-        detachEspWebToolsDialog(dialog);
-      });
-      Promise.resolve(start).catch((error) => {
+      startConfirmedInstallation(dialog).catch((error) => {
         console.error(error);
         showProgress("Installation failed", undefined, error.message, "error");
         finishEspWebToolsDialog(dialog);
