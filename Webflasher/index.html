@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meatloaf Carrier Board Web Flasher</title>
-  <link rel="stylesheet" href="style.css?v=20261218-install-flow-fix2">
-  <script type="module" src="flasher.js?v=20261218-install-flow-fix2"></script>
+  <link rel="stylesheet" href="style.css?v=20261218-stable-install-flow">
+  <script type="module" src="flasher.js?v=20261218-stable-install-flow"></script>
 </head>
 <body>
   <main>
@@ -42,13 +42,6 @@
       </label>
       <p class="help">Select a Meatloaf firmware ZIP containing release.json and its binary images.</p>
     </div>
-    <div class="erase-choice">
-      <label class="checkbox-label">
-        <input id="erase-device" type="checkbox">
-        Erase entire device before installation
-      </label>
-      <p class="help">When disabled, only the flash areas required by the firmware are overwritten. The included LittleFS image is always installed.</p>
-    </div>
     <p>Check the module marking before installing. Connect the board with a USB data cable and close any serial monitor.</p>
     <p id="status" role="status">Loading firmware catalog…</p>
     <section id="progress-panel" class="progress-panel" aria-live="polite" hidden>
@@ -72,15 +65,5 @@
       </div>
     </section>
   </main>
-  <dialog id="install-confirmation">
-    <form method="dialog">
-      <h2>Confirm installation</h2>
-      <p id="install-confirmation-text"></p>
-      <div class="dialog-actions">
-        <button class="secondary" value="cancel" type="submit">Back</button>
-        <button value="install" type="submit">Install</button>
-      </div>
-    </form>
-  </dialog>
 </body>
 </html>
