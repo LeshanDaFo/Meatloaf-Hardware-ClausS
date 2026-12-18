@@ -150,9 +150,6 @@ function detachEspWebToolsDialog(dialog) {
   // Keep the ESP Web Tools controller alive, but prevent its Lit view from
   // reopening the modal dialog on every progress update.
   dialog.requestUpdate = () => {};
-  webToolsDialog.addEventListener("closed", (event) => {
-    event.stopImmediatePropagation();
-  }, { capture: true });
   webToolsDialog.close();
   document.body.style.overflow = dialog._bodyOverflow || "";
   dialog.dataset.detached = "true";
@@ -169,6 +166,11 @@ function finishEspWebToolsDialog(dialog, delay = 0) {
 }
 
 async function startConfirmedInstallation(dialog) {
+  // Closing the ESP Web Tools modal normally closes its controller as well.
+  // Replace that handler before rendering the INSTALL state so only the
+  // presentation is closed; finishEspWebToolsDialog() performs the real
+  // controller cleanup after success or failure.
+  dialog._handleClose = () => {};
   dialog._startInstall(confirmedErase);
 
   // Match ESP Web Tools' normal two-step flow: first render the INSTALL
