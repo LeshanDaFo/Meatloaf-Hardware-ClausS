@@ -142,9 +142,22 @@ function suppressEspWebToolsProgress(dialog) {
   const dialogRoot = webToolsDialog?.shadowRoot;
   if (!dialogRoot) return;
 
+  const nativeDialog = dialogRoot.querySelector("dialog");
+  webToolsDialog.style.setProperty("visibility", "hidden", "important");
+  if (nativeDialog) {
+    nativeDialog.style.setProperty("visibility", "hidden", "important");
+    nativeDialog.style.setProperty("opacity", "0", "important");
+    nativeDialog.style.setProperty("pointer-events", "none", "important");
+  }
+
   const style = document.createElement("style");
   style.textContent = `
     :host { visibility: hidden !important; }
+    dialog {
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
     dialog::backdrop { background: transparent !important; }
     .scrim { display: none !important; }
   `;
