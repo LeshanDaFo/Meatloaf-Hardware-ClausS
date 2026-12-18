@@ -15,6 +15,11 @@ const installer = document.querySelector("esp-web-install-button");
 const download = document.querySelector("#download");
 const name = document.querySelector("#name");
 const details = document.querySelector("#details");
+const progressPanel = document.querySelector("#progress-panel");
+const progressLabel = document.querySelector("#progress-label");
+const progressValue = document.querySelector("#progress-value");
+const progressBar = document.querySelector("#progress-bar");
+const progressDetail = document.querySelector("#progress-detail");
 
 let catalog = {};
 let catalogAvailable = false;
@@ -22,6 +27,100 @@ let installerReady = false;
 let localSelection = null;
 let localUrls = [];
 let zipLibraryPromise;
+let trackedInstallDialog = null;
+let installProgressTimer = null;
+
+function showProgress(label, value, detail = "", state = "active") {
+  progressPanel.hidden = false;
+  progressPanel.dataset.state = state;
+  progressLabel.textContent = label;
+  progressDetail.textContent = detail;
+
+  if (Number.isFinite(value)) {
+    const percent = Math.max(0, Math.min(100, Math.round(value)));
+    progressBar.value = percent;
+    progressValue.textContent = `${percent}%`;
+  } else {
+    progressBar.removeAttribute("value");
+    progressValue.textContent = "";
+  }
+}
+
+function hideProgress() {
+  progressPanel.hidden = true;
+  progressPanel.removeAttribute("data-state");
+  progressBar.removeAttribute("value");
+  progressValue.textContent = "";
+}
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes)) return "";
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function updateInstallProgress(dialog) {
+  // ESP Web Tools 10.1.1 keeps the flash state on its dialog but does not
+  // expose it as an event on esp-web-install-button. The dependency is pinned,
+  // so mirror that state here while its own installation dialog remains open.
+  const flashState = dialog._installState;
+  if (!flashState) {
+    const detail = dialog._state === "INSTALL"
+      ? "Confirm the installation in the ESP Web Tools dialog."
+      : "Select the serial port and follow the installation dialog.";
+    showProgress("Connecting to device", undefined, detail);
+    return;
+  }
+
+  switch (flashState.state) {
+    case "initializing":
+      showProgress("Connecting to ESP32", undefined, flashState.message);
+      break;
+    case "preparing":
+      showProgress("Preparing firmware", undefined, flashState.message);
+      break;
+    case "erasing":
+      showProgress("Erasing flash", undefined, flashState.message);
+      break;
+    case "writing": {
+      const { bytesWritten, bytesTotal, percentage } = flashState.details;
+      showProgress(
+        "Writing firmware",
+        percentage,
+        `${formatBytes(bytesWritten)} of ${formatBytes(bytesTotal)}`,
+      );
+      break;
+    }
+    case "finished":
+      showProgress("Installation complete", 100, "The ESP32 has been restarted.", "complete");
+      break;
+    case "error":
+      showProgress("Installation failed", undefined, flashState.message, "error");
+      break;
+  }
+}
+
+function trackInstallDialog(dialog) {
+  if (dialog === trackedInstallDialog) return;
+  trackedInstallDialog = dialog;
+  clearInterval(installProgressTimer);
+  updateInstallProgress(dialog);
+  installProgressTimer = setInterval(() => updateInstallProgress(dialog), 100);
+  dialog.addEventListener("closed", () => {
+    clearInterval(installProgressTimer);
+    installProgressTimer = null;
+    if (dialog._installState) {
+      updateInstallProgress(dialog);
+    } else {
+      showProgress("Installation cancelled", undefined, "No firmware was written.");
+    }
+    trackedInstallDialog = null;
+  }, { once: true });
+}
+
+const installDialogObserver = new MutationObserver(() => {
+  const dialog = document.querySelector("ewt-install-dialog");
+  if (dialog) trackInstallDialog(dialog);
+});
 
 function releaseLocalUrls() {
   for (const url of localUrls) URL.revokeObjectURL(url);
@@ -74,7 +173,10 @@ function showCatalogSelection() {
 }
 
 function selectCatalogFirmware() {
-  if (firmwareSource.value === "latest") showCatalogSelection();
+  if (firmwareSource.value === "latest") {
+    if (!trackedInstallDialog) hideProgress();
+    showCatalogSelection();
+  }
 }
 
 function showLocalSelection() {
@@ -86,12 +188,14 @@ function selectFirmwareSource() {
   const useLocalPackage = firmwareSource.value === "local";
   localChoice.hidden = !useLocalPackage;
   if (useLocalPackage) {
+    hideProgress();
     showLocalSelection();
     return;
   }
 
   releaseLocalUrls();
   localPackage.value = "";
+  hideProgress();
   showCatalogSelection();
 }
 
@@ -125,6 +229,12 @@ async function readLocalPackage(file) {
     if (!entry || entry.dir) throw new Error(`Firmware package is missing ${filename}.`);
     const data = await entry.async("uint8array", ({ percent }) => {
       status.textContent = `Checking ${filename} (${index + 1}/${REQUIRED_FILES.length})… ${Math.round(percent)}%`;
+      const overall = ((index + percent / 100) / REQUIRED_FILES.length) * 100;
+      showProgress(
+        "Checking local firmware package",
+        overall,
+        `${filename} (${index + 1}/${REQUIRED_FILES.length})`,
+      );
     });
     if (!entry._data || !Number.isInteger(entry._data.crc32) ||
         crc32(data) !== (entry._data.crc32 >>> 0)) {
@@ -173,16 +283,19 @@ async function selectLocalFirmware() {
   panel.hidden = true;
   installer.hidden = true;
   status.textContent = "Checking local firmware package…";
+  showProgress("Opening local firmware package", undefined, file.name);
   await new Promise((resolve) => requestAnimationFrame(resolve));
   try {
     localSelection = await readLocalPackage(file);
     showSelection(localSelection);
+    showProgress("Firmware package ready", 100, file.name, "complete");
   } catch (error) {
     console.error(error);
     releaseLocalUrls();
     localPackage.value = "";
     showSelection(null);
     status.textContent = `Local firmware package rejected: ${error.message}`;
+    showProgress("Firmware package rejected", undefined, error.message, "error");
   }
 }
 
@@ -212,7 +325,15 @@ async function init() {
   module.addEventListener("change", selectCatalogFirmware);
   firmwareSource.addEventListener("change", selectFirmwareSource);
   localPackage.addEventListener("change", selectLocalFirmware);
+  installer.addEventListener("click", () => {
+    showProgress(
+      "Waiting for device selection",
+      undefined,
+      "Select the ESP32 serial port in the browser dialog.",
+    );
+  });
   window.addEventListener("beforeunload", releaseLocalUrls);
+  installDialogObserver.observe(document.body, { childList: true });
 
   try {
     const response = await fetch("./firmware/catalog.json?v=20261216-firmware-12eb5ea0", {

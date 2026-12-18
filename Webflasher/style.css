@@ -18,4 +18,11 @@ button { background: #14664e; color: #fff; cursor: pointer; }
 a { color: #14664e; }
 code { font-size: .95em; }
 section { padding: 1.25rem; background: #eef5f1; }
+.progress-panel { margin: 0 0 1rem; padding: 1rem; border-left: .3rem solid #14664e; }
+.progress-panel[data-state="error"] { border-left-color: #a52a2a; background: #faeeee; }
+.progress-panel[data-state="complete"] { border-left-color: #23834f; }
+.progress-heading { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .55rem; }
+.progress-heading span { font-variant-numeric: tabular-nums; }
+.progress-panel progress { display: block; width: 100%; height: 1rem; accent-color: #14664e; }
+.progress-detail { margin: .55rem 0 0; color: #3c5650; font-size: .92rem; }
 [hidden] { display: none !important; }
