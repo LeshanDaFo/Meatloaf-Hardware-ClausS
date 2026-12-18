@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meatloaf Carrier Board Web Flasher</title>
-  <link rel="stylesheet" href="style.css?v=20261218-stable-install-flow">
-  <script type="module" src="flasher.js?v=20261218-stable-install-flow"></script>
+  <link rel="stylesheet" href="style.css?v=20261218-original-install-flow">
+  <script type="module" src="flasher.js?v=20261218-original-install-flow"></script>
 </head>
 <body>
   <main>
@@ -44,14 +44,6 @@
     </div>
     <p>Check the module marking before installing. Connect the board with a USB data cable and close any serial monitor.</p>
     <p id="status" role="status">Loading firmware catalog…</p>
-    <section id="progress-panel" class="progress-panel" aria-live="polite" hidden>
-      <div class="progress-heading">
-        <strong id="progress-label"></strong>
-        <span id="progress-value"></span>
-      </div>
-      <progress id="progress-bar" max="100"></progress>
-      <p id="progress-detail" class="progress-detail"></p>
-    </section>
     <section id="package" hidden aria-label="Selected firmware">
       <h2 id="name"></h2>
       <p id="details"></p>
