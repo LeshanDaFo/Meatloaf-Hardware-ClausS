@@ -20,6 +20,10 @@ const progressLabel = document.querySelector("#progress-label");
 const progressValue = document.querySelector("#progress-value");
 const progressBar = document.querySelector("#progress-bar");
 const progressDetail = document.querySelector("#progress-detail");
+const eraseDevice = document.querySelector("#erase-device");
+const installConfirmation = document.querySelector("#install-confirmation");
+const installConfirmationText = document.querySelector("#install-confirmation-text");
+const activateInstaller = installer.querySelector("button[slot='activate']");
 
 let catalog = {};
 let catalogAvailable = false;
@@ -31,6 +35,8 @@ let trackedInstallDialog = null;
 let installProgressTimer = null;
 let selectedParts = [];
 let selectionRequest = 0;
+let confirmedErase = false;
+let allowInstallerActivation = false;
 
 const PART_LABELS = {
   "bootloader.bin": "Bootloader",
@@ -136,40 +142,29 @@ function currentPart(percentage) {
   return null;
 }
 
-function suppressEspWebToolsProgress(dialog) {
-  if (dialog.dataset.inlineProgress === "true") return;
+function detachEspWebToolsDialog(dialog) {
+  if (dialog.dataset.detached === "true") return;
   const webToolsDialog = dialog.shadowRoot?.querySelector("ew-dialog");
-  const dialogRoot = webToolsDialog?.shadowRoot;
-  if (!dialogRoot) return;
+  if (!webToolsDialog) return;
 
-  const nativeDialog = dialogRoot.querySelector("dialog");
-  webToolsDialog.style.setProperty("visibility", "hidden", "important");
-  if (nativeDialog) {
-    nativeDialog.style.setProperty("visibility", "hidden", "important");
-    nativeDialog.style.setProperty("opacity", "0", "important");
-    nativeDialog.style.setProperty("pointer-events", "none", "important");
-  }
-
-  const style = document.createElement("style");
-  style.textContent = `
-    :host { visibility: hidden !important; }
-    dialog {
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-    dialog::backdrop { background: transparent !important; }
-    .scrim { display: none !important; }
-  `;
-  dialogRoot.append(style);
-  dialog.dataset.inlineProgress = "true";
+  // Keep the ESP Web Tools controller alive, but prevent its Lit view from
+  // reopening the modal dialog on every progress update.
+  dialog.requestUpdate = () => {};
+  webToolsDialog.addEventListener("closed", (event) => {
+    event.stopImmediatePropagation();
+  }, { capture: true });
+  webToolsDialog.close();
+  document.body.style.overflow = dialog._bodyOverflow || "";
+  dialog.dataset.detached = "true";
 }
 
-function closeEspWebToolsDialog(dialog, delay = 0) {
-  if (dialog.dataset.closeScheduled === "true") return;
-  dialog.dataset.closeScheduled = "true";
+function finishEspWebToolsDialog(dialog, delay = 0) {
+  if (dialog.dataset.finishScheduled === "true") return;
+  dialog.dataset.finishScheduled = "true";
   window.setTimeout(() => {
-    dialog.shadowRoot?.querySelector("ew-dialog")?.close();
+    document.body.style.overflow = dialog._bodyOverflow || "";
+    dialog.dispatchEvent(new Event("closed"));
+    dialog.remove();
   }, delay);
 }
 
@@ -179,14 +174,47 @@ function updateInstallProgress(dialog) {
   // so mirror that state here while its own installation dialog remains open.
   const flashState = dialog._installState;
   if (!flashState) {
+    if (dialog._state === "DASHBOARD" && dialog.dataset.autoStarted !== "true") {
+      dialog.dataset.autoStarted = "true";
+      if (typeof dialog._startInstall !== "function" ||
+          typeof dialog._confirmInstall !== "function") {
+        showProgress(
+          "Installation failed",
+          undefined,
+          "The installed ESP Web Tools version does not support the configured installation flow.",
+          "error",
+        );
+        return;
+      }
+
+      dialog._startInstall(confirmedErase);
+      const start = dialog._confirmInstall();
+      // _startInstall() has already queued one Lit render. Wait for that final
+      // render before disabling further renders and closing the modal layer.
+      Promise.resolve(dialog.updateComplete).then(() => {
+        detachEspWebToolsDialog(dialog);
+      });
+      Promise.resolve(start).catch((error) => {
+        console.error(error);
+        showProgress("Installation failed", undefined, error.message, "error");
+        finishEspWebToolsDialog(dialog);
+      });
+      showProgress(
+        "Starting installation",
+        undefined,
+        confirmedErase
+          ? "The complete device will be erased before writing."
+          : "Only the required flash areas will be overwritten.",
+      );
+      return;
+    }
+
     const detail = dialog._state === "INSTALL"
       ? "Confirm the installation in the ESP Web Tools dialog."
-      : "Select the serial port and follow the installation dialog.";
+      : "Connecting to the selected serial device.";
     showProgress("Connecting to device", undefined, detail);
     return;
   }
-
-  suppressEspWebToolsProgress(dialog);
 
   switch (flashState.state) {
     case "initializing":
@@ -228,12 +256,12 @@ function updateInstallProgress(dialog) {
     }
     case "finished": {
       showProgress("Installation complete", 100, "The ESP32 has been restarted.", "complete");
-      if (dialog._client !== undefined) closeEspWebToolsDialog(dialog);
+      if (dialog._client !== undefined) finishEspWebToolsDialog(dialog);
       break;
     }
     case "error":
       showProgress("Installation failed", undefined, flashState.message, "error");
-      closeEspWebToolsDialog(dialog, 1000);
+      finishEspWebToolsDialog(dialog, 1000);
       break;
   }
 }
@@ -450,6 +478,33 @@ function refreshSelection() {
   else showCatalogSelection();
 }
 
+function requestInstallation(event) {
+  if (allowInstallerActivation) {
+    allowInstallerActivation = false;
+    showProgress(
+      "Waiting for device selection",
+      undefined,
+      "Select the ESP32 serial port in the browser dialog.",
+    );
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+  confirmedErase = eraseDevice.checked;
+  installConfirmationText.textContent = confirmedErase
+    ? `Install ${name.textContent}? The entire device will be erased first and all existing data will be lost.`
+    : `Install ${name.textContent}? Only the required flash areas will be overwritten. The included LittleFS image will still replace the internal filesystem.`;
+  installConfirmation.returnValue = "";
+  installConfirmation.showModal();
+}
+
+function continueConfirmedInstallation() {
+  if (installConfirmation.returnValue !== "install") return;
+  allowInstallerActivation = true;
+  activateInstaller.click();
+}
+
 async function enableInstaller() {
   if (!window.isSecureContext || !("serial" in navigator)) return;
   try {
@@ -471,13 +526,8 @@ async function init() {
   module.addEventListener("change", selectCatalogFirmware);
   firmwareSource.addEventListener("change", selectFirmwareSource);
   localPackage.addEventListener("change", selectLocalFirmware);
-  installer.addEventListener("click", () => {
-    showProgress(
-      "Waiting for device selection",
-      undefined,
-      "Select the ESP32 serial port in the browser dialog.",
-    );
-  });
+  activateInstaller.addEventListener("click", requestInstallation);
+  installConfirmation.addEventListener("close", continueConfirmedInstallation);
   window.addEventListener("beforeunload", releaseLocalUrls);
   installDialogObserver.observe(document.body, { childList: true });
 
