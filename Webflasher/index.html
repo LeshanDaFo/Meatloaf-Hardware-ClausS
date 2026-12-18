@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meatloaf Carrier Board Web Flasher</title>
-  <link rel="stylesheet" href="style.css?v=20261218-original-install-flow">
-  <script type="module" src="flasher.js?v=20261218-original-install-flow"></script>
+  <link rel="stylesheet" href="style.css?v=20261218-inline-compress1">
+  <script type="module" src="flasher.js?v=20261218-inline-compress1"></script>
 </head>
 <body>
   <main>
@@ -49,12 +49,23 @@
       <p id="details"></p>
       <p>The web interface can also be installed in the <code>.www</code> directory on the SD card. Meatloaf checks the SD card first and falls back to the internal LittleFS if no <code>.www</code> directory is found.</p>
       <p>Installation replaces the internal LittleFS contents. Back up any files you want to keep.</p>
+      <label class="erase-choice"><input id="erase" type="checkbox"> Erase entire device before installation</label>
+      <label class="erase-choice"><input id="compress" type="checkbox" checked> Use compressed data transfer</label>
+      <p class="help" style="margin-bottom: 1rem">Compressed transfer is usually faster, but progress may temporarily pause while large blocks are processed. Uncheck for smoother progress updates; installation may take longer.</p>
       <div class="actions">
-        <esp-web-install-button hidden>
-          <button slot="activate" type="button">Connect and install</button>
-        </esp-web-install-button>
+        <button id="install" type="button" hidden>Connect and install</button>
         <a id="download">Download ZIP</a>
       </div>
+    </section>
+    <section id="progress-panel" hidden aria-label="Installation progress">
+      <h2>Installation progress</h2>
+      <p>Elapsed time: <span id="elapsed-time">00:00:00</span></p>
+      <div class="progress-label"><span id="phase" role="status">Ready</span><span id="overall-value"></span></div>
+      <progress id="overall" max="100" value="0" aria-label="Overall flash progress"></progress>
+      <div class="progress-label"><span id="file-phase"></span><span id="file-value"></span></div>
+      <progress id="file-progress" max="100" value="0" aria-label="Current file progress"></progress>
+      <div class="log-header"><span>Installation log</span><label><input id="timestamps" type="checkbox" checked> Timestamps</label><label><input id="follow-log" type="checkbox" checked> Auto-scroll</label></div>
+      <pre id="install-log" tabindex="0" aria-label="Installation log"></pre>
     </section>
   </main>
 </body>

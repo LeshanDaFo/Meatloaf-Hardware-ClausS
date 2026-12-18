@@ -19,3 +19,13 @@ a { color: #14664e; }
 code { font-size: .95em; }
 section { padding: 1.25rem; background: #eef5f1; }
 [hidden] { display: none !important; }
+.erase-choice { display: block; margin-bottom: .75rem; font-weight: 500; }
+button:disabled { opacity: .65; cursor: default; }
+a.disabled { pointer-events: none; opacity: .5; }
+#progress-panel { margin-top: 1rem; }
+.progress-label { display: flex; justify-content: space-between; gap: .75rem; font-size: .9rem; }
+progress { display: block; width: 100%; height: 1rem; margin: .25rem 0 .75rem; accent-color: #14664e; }
+#file-progress { height: .65rem; }
+.log-header { display: flex; justify-content: space-between; align-items: center; background: #293630; color: #e2ece6; padding: .5rem .75rem; border-radius: .35rem .35rem 0 0; font-size: .85rem; }
+.log-header label { flex: initial; font-weight: 400; }
+#install-log { margin: 0; height: 14rem; overflow: auto; background: #18211e; color: #b3dfc1; padding: .75rem; border-radius: 0 0 .35rem .35rem; font: .8rem/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
