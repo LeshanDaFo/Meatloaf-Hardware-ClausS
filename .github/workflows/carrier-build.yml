@@ -1,0 +1,105 @@
+name: Carrier firmware builds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - source_ref: carrier/v1.0
+            build_environment: meatloaf-claus-s3-pcb-v1_0-n8r8
+            package_profile: meatloaf-claus-s3-pcb-v1_0-n8r8
+          - source_ref: carrier/v1.0
+            build_environment: meatloaf-claus-s3-pcb-v1_0-n16r8
+            package_profile: meatloaf-claus-s3-pcb-v1_0-n16r8
+          - source_ref: main
+            build_environment: clauss-v1_1-n8r8
+            package_profile: meatloaf-claus-s3-pcb-v1_1-n8r8
+          - source_ref: main
+            build_environment: clauss-v1_1-n16r8
+            package_profile: meatloaf-claus-s3-pcb-v1_1-n16r8
+          - source_ref: main
+            build_environment: clauss-v1_1-n32r16v
+            package_profile: meatloaf-claus-s3-pcb-v1_1-n32r16v
+    env:
+      SOURCE_REPOSITORY: LeshanDaFo/meatloaf
+      SOURCE_DIRECTORY: firmware-source
+      BUILD_ENVIRONMENT: ${{ matrix.build_environment }}
+      PACKAGE_PROFILE: ${{ matrix.package_profile }}
+      PLATFORMIO_SETTING_ENABLE_TELEMETRY: "no"
+    steps:
+      - name: Check out packaging repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out firmware source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPOSITORY }}
+          ref: ${{ matrix.source_ref }}
+          path: ${{ env.SOURCE_DIRECTORY }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PlatformIO
+        run: python -m pip install platformio==6.2.0
+
+      - name: Build firmware and LittleFS
+        working-directory: ${{ env.SOURCE_DIRECTORY }}
+        shell: bash
+        run: |
+          awk -v target="$BUILD_ENVIRONMENT" '
+            /^\[meatloaf\]$/ { print; print "environment = " target; in_meatloaf = 1; next }
+            /^\[/ { in_meatloaf = 0 }
+            in_meatloaf && /^environment[[:space:]]*=/ { next }
+            { print }
+          ' platformio.ini.sample > platformio.ini
+          pio run --environment "$BUILD_ENVIRONMENT"
+          pio run --environment "$BUILD_ENVIRONMENT" --target buildfs
+
+      - name: Collect and package firmware images
+        id: package
+        shell: bash
+        env:
+          SOURCE_REF: ${{ matrix.source_ref }}
+        run: |
+          source_commit=$(git -C "$SOURCE_DIRECTORY" rev-parse HEAD)
+          mkdir artifacts
+          for file in firmware.bin bootloader.bin partitions.bin littlefs.bin; do
+            test -s "$SOURCE_DIRECTORY/.pio/build/$BUILD_ENVIRONMENT/$file"
+            cp "$SOURCE_DIRECTORY/.pio/build/$BUILD_ENVIRONMENT/$file" artifacts/
+          done
+          printf '%s\n' \
+            "source_repository=$SOURCE_REPOSITORY" \
+            "source_ref=$SOURCE_REF" \
+            "source_commit=$source_commit" \
+            "build_environment=$BUILD_ENVIRONMENT" \
+            "package_profile=$PACKAGE_PROFILE" > artifacts/build-info.txt
+          python .github/scripts/package-carrier.py \
+            --source-dir "$SOURCE_DIRECTORY" \
+            --output-dir artifacts \
+            --build-environment "$BUILD_ENVIRONMENT" \
+            --package-profile "$PACKAGE_PROFILE" \
+            --source-repository "$SOURCE_REPOSITORY" \
+            --source-ref "$SOURCE_REF" \
+            --commit "$source_commit"
+          (cd artifacts && sha256sum *.bin *.zip > SHA256SUMS)
+          echo "source_commit=$source_commit" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.package_profile }}-${{ steps.package.outputs.source_commit }}
+          path: artifacts/
+          if-no-files-found: error
