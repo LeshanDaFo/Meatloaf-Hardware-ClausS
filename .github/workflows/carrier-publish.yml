@@ -1,0 +1,220 @@
+name: Publish Carrier firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Carrier firmware build run ID
+        required: true
+        type: string
+      pcb:
+        description: PCB version to publish
+        required: true
+        type: choice
+        options:
+          - PCB V1.0
+          - PCB V1.1
+          - All
+      publish:
+        description: Publish the verified release candidate(s)
+        default: false
+        type: boolean
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: carrier-firmware-publish
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RUN_ID: ${{ inputs.run_id }}
+      PCB_SELECTION: ${{ inputs.pcb }}
+    steps:
+      - name: Verify and combine firmware packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+
+          case "$PCB_SELECTION" in
+            "PCB V1.0") pcb_versions=(v1_0) ;;
+            "PCB V1.1") pcb_versions=(v1_1) ;;
+            All) pcb_versions=(v1_0 v1_1) ;;
+            *) exit 1 ;;
+          esac
+
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            select(.conclusion == "success"
+              and .event == "workflow_dispatch"
+              and .path == ".github/workflows/carrier-build.yml"
+              and .head_branch == "main"
+              and .head_repository.full_name == $repo)
+          ' <<< "$run" >/dev/null
+          artifacts=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?per_page=100")
+
+          metadata_value() {
+            local file=$1 key=$2 values
+            values=$(sed -n "s/^${key}=//p" "$file")
+            [[ -n "$values" && "$values" != *$'\n'* ]]
+            printf '%s' "$values"
+          }
+
+          profiles_for() {
+            case "$1" in
+              v1_0)
+                printf '%s\n' \
+                  'meatloaf-claus-s3-pcb-v1_0-n8r8|carrier/v1.0|meatloaf-claus-s3-pcb-v1_0-n8r8' \
+                  'meatloaf-claus-s3-pcb-v1_0-n16r8|carrier/v1.0|meatloaf-claus-s3-pcb-v1_0-n16r8'
+                ;;
+              v1_1)
+                printf '%s\n' \
+                  'meatloaf-claus-s3-pcb-v1_1-n8r8|main|clauss-v1_1-n8r8' \
+                  'meatloaf-claus-s3-pcb-v1_1-n16r8|main|clauss-v1_1-n16r8' \
+                  'meatloaf-claus-s3-pcb-v1_1-n32r16v|main|clauss-v1_1-n32r16v'
+                ;;
+            esac
+          }
+
+          mkdir candidate release
+          for pcb_version in "${pcb_versions[@]}"; do
+            release_dir="release/$pcb_version"
+            mkdir "$release_dir"
+            pcb_commit=
+
+            while IFS='|' read -r profile source_ref build_environment; do
+              artifact_name=$(jq -ser --arg prefix "$profile-" '
+                [.[].artifacts[]
+                  | select(.expired == false and (.name | startswith($prefix)))]
+                | select(length == 1) | .[0].name
+              ' <<< "$artifacts")
+              artifact_dir="candidate/$artifact_name"
+              mkdir "$artifact_dir"
+              gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" \
+                --name "$artifact_name" --dir "$artifact_dir"
+
+              info="$artifact_dir/build-info.txt"
+              source_repository=$(metadata_value "$info" source_repository)
+              metadata_ref=$(metadata_value "$info" source_ref)
+              commit=$(metadata_value "$info" source_commit)
+              metadata_environment=$(metadata_value "$info" build_environment)
+              metadata_profile=$(metadata_value "$info" package_profile)
+
+              [[ "$source_repository" == "LeshanDaFo/meatloaf" ]]
+              [[ "$metadata_ref" == "$source_ref" ]]
+              [[ "$metadata_environment" == "$build_environment" ]]
+              [[ "$metadata_profile" == "$profile" ]]
+              [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+              [[ "$artifact_name" == "$profile-$commit" ]]
+              [[ -z "$pcb_commit" || "$pcb_commit" == "$commit" ]]
+              pcb_commit=$commit
+
+              zip="$profile-$commit.zip"
+              test -s "$artifact_dir/$zip"
+              (
+                cd "$artifact_dir"
+                sha256sum --check SHA256SUMS
+                unzip -tq "$zip"
+                unzip -p "$zip" release.json | jq -e \
+                  --arg sha "$commit" \
+                  --arg profile "$profile" \
+                  --arg repo "$source_repository" \
+                  --arg ref "$source_ref" \
+                  --arg environment "$build_environment" '
+                    .git_commit == $sha
+                    and .description == $profile
+                    and .source_repository == $repo
+                    and .source_ref == $ref
+                    and .build_environment == $environment
+                  ' >/dev/null
+              )
+              cp "$artifact_dir/$zip" "$release_dir/$zip"
+            done < <(profiles_for "$pcb_version")
+
+            (
+              cd "$release_dir"
+              sha256sum ./*.zip > SHA256SUMS
+              sha256sum --check SHA256SUMS
+            )
+            printf 'Verified PCB %s packages from firmware commit %s.\n' \
+              "${pcb_version#v}" "$pcb_commit" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Store verified release candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: carrier-release-candidates
+          path: release/
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    if: inputs.publish
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: carrier-firmware-release
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download verified release candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: carrier-release-candidates
+          path: release
+
+      - name: Ensure releases do not already exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for release_dir in release/*/; do
+            pcb_version=$(basename "$release_dir")
+            first_zip=$(find "$release_dir" -maxdepth 1 -name '*.zip' -print -quit)
+            commit=$(unzip -p "$first_zip" release.json | jq -er \
+              '.git_commit | select(test("^[0-9a-f]{40}$"))')
+            tag="carrier-pcb-${pcb_version#v}-${commit:0:12}"
+
+            if response=$(gh api --include \
+              "repos/$GITHUB_REPOSITORY/releases/tags/$tag" 2>&1); then
+              echo "Release $tag already exists; refusing to alter it." >&2
+              exit 1
+            fi
+            if ! grep -q '^HTTP/.* 404 ' <<< "$response"; then
+              printf '%s\n' "$response" >&2
+              exit 1
+            fi
+          done
+
+      - name: Publish Carrier firmware releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for release_dir in release/*/; do
+            pcb_version=$(basename "$release_dir")
+            version=${pcb_version#v}
+            first_zip=$(find "$release_dir" -maxdepth 1 -name '*.zip' -print -quit)
+            commit=$(unzip -p "$first_zip" release.json | jq -er \
+              '.git_commit | select(test("^[0-9a-f]{40}$"))')
+            tag="carrier-pcb-$version-${commit:0:12}"
+
+            (cd "$release_dir" && sha256sum --check SHA256SUMS)
+            gh release create "$tag" "$release_dir"/*.zip "$release_dir/SHA256SUMS" \
+              --repo "$GITHUB_REPOSITORY" --latest=false \
+              --title "Carrier firmware PCB V${version/_/.}" \
+              --notes "Carrier firmware built from LeshanDaFo/meatloaf commit $commit."
+          done
