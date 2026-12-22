@@ -7,6 +7,7 @@ on:
       - 'Webflasher/**'
       - '.github/workflows/webflasher.yml'
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -23,12 +24,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Prepare verified public firmware
-        run: python3 Webflasher/prepare.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 Webflasher/prepare.py --output "$RUNNER_TEMP/firmware"
       - name: Stage the webflasher
         run: |
           mkdir site
           cp Webflasher/index.html Webflasher/style.css Webflasher/flasher.js Webflasher/firmware-package.mjs site/
-          cp -r Webflasher/firmware site/
+          cp -r "$RUNNER_TEMP/firmware" site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

@@ -218,3 +218,12 @@ jobs:
               --title "Carrier firmware PCB V${version/_/.}" \
               --notes "Carrier firmware built from LeshanDaFo/meatloaf commit $commit."
           done
+
+  deploy-webflasher:
+    if: inputs.publish
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/webflasher.yml
