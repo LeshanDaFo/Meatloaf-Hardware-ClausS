@@ -3,10 +3,6 @@ name: Publish Carrier firmware
 on:
   workflow_dispatch:
     inputs:
-      run_id:
-        description: Successful Carrier firmware build run ID
-        required: true
-        type: string
       pcb:
         description: PCB version to publish
         required: true
@@ -34,7 +30,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      RUN_ID: ${{ inputs.run_id }}
       PCB_SELECTION: ${{ inputs.pcb }}
     steps:
       - name: Verify and combine firmware packages
@@ -43,6 +38,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          RUN_ID=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/carrier-build.yml/runs?branch=main&per_page=100" |
+            jq -ser '
+              [.[].workflow_runs[]
+                | select(.event == "workflow_dispatch" or .event == "repository_dispatch")]
+              | max_by([.created_at, .id]) | .id
+            ')
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
 
           case "$PCB_SELECTION" in
@@ -55,7 +57,8 @@ jobs:
           run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
           jq -e --arg repo "$GITHUB_REPOSITORY" '
             select(.conclusion == "success"
-              and .event == "workflow_dispatch"
+              and .status == "completed"
+              and (.event == "workflow_dispatch" or .event == "repository_dispatch")
               and .path == ".github/workflows/carrier-build.yml"
               and .head_branch == "main"
               and .head_repository.full_name == $repo)
