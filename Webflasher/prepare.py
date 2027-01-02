@@ -28,7 +28,7 @@ REQUIRED_IMAGES = {
 BOARDS = {
     "v1.0": {
         "tag_prefix": "carrier-pcb-1_0-",
-        "source_ref": "carrier/v1.0",
+        "source_refs": ("carrier/v1.0",),
         "modules": {
             "n8r8": "meatloaf-claus-s3-pcb-v1_0-n8r8",
             "n16r8": "meatloaf-claus-s3-pcb-v1_0-n16r8",
@@ -40,7 +40,7 @@ BOARDS = {
     },
     "v1.1": {
         "tag_prefix": "carrier-pcb-1_1-",
-        "source_ref": "main",
+        "source_refs": ("main", "fix/mbedtls-psram-allocation"),
         "modules": {
             "n8r8": "meatloaf-claus-s3-pcb-v1_1-n8r8",
             "n16r8": "meatloaf-claus-s3-pcb-v1_1-n16r8",
@@ -169,7 +169,7 @@ def validate_package(module, config, package, payload):
         require(metadata.get("git_commit") == package["commit"], "Incorrect firmware commit")
         require(metadata.get("description") == profile, "Incorrect package profile")
         require(metadata.get("source_repository") == SOURCE_REPOSITORY, "Incorrect source repository")
-        require(metadata.get("source_ref") == config["source_ref"], "Incorrect source ref")
+        require(metadata.get("source_ref") in config["source_refs"], "Incorrect source ref")
         require(metadata.get("build_environment") == config["environments"][module],
                 "Incorrect build environment")
 
