@@ -2,6 +2,16 @@ name: Carrier firmware builds
 
 on:
   workflow_dispatch:
+    inputs:
+      firmware_branch:
+        description: "Firmware branch for Carrier V1.1"
+        required: true
+        type: choice
+        default: main
+        options:
+          - main
+          - fix/mbedtls-psram-allocation
+
   repository_dispatch:
     types:
       - upstream-main-updated
@@ -23,13 +33,13 @@ jobs:
           - source_ref: carrier/v1.0
             build_environment: meatloaf-claus-s3-pcb-v1_0-n16r8
             package_profile: meatloaf-claus-s3-pcb-v1_0-n16r8
-          - source_ref: main
+          - source_ref: ${{ inputs.firmware_branch || 'main' }}
             build_environment: clauss-v1_1-n8r8
             package_profile: meatloaf-claus-s3-pcb-v1_1-n8r8
-          - source_ref: main
+          - source_ref: ${{ inputs.firmware_branch || 'main' }}
             build_environment: clauss-v1_1-n16r8
             package_profile: meatloaf-claus-s3-pcb-v1_1-n16r8
-          - source_ref: main
+          - source_ref: ${{ inputs.firmware_branch || 'main' }}
             build_environment: clauss-v1_1-n32r16v
             package_profile: meatloaf-claus-s3-pcb-v1_1-n32r16v
     env:

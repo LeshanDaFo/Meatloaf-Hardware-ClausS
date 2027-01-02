@@ -1,3 +1,4 @@
+
 name: Publish Carrier firmware
 
 on:
@@ -11,6 +12,14 @@ on:
           - PCB V1.0
           - PCB V1.1
           - All
+      firmware_branch:
+        description: "Firmware branch for Carrier V1.1"
+        required: true
+        type: choice
+        default: main
+        options:
+          - main
+          - fix/mbedtls-psram-allocation
       publish:
         description: Publish the verified release candidate(s)
         default: false
@@ -31,6 +40,7 @@ jobs:
     timeout-minutes: 10
     env:
       PCB_SELECTION: ${{ inputs.pcb }}
+      FIRMWARE_BRANCH: ${{ inputs.firmware_branch }}
     steps:
       - name: Verify and combine firmware packages
         env:
@@ -82,9 +92,9 @@ jobs:
                 ;;
               v1_1)
                 printf '%s\n' \
-                  'meatloaf-claus-s3-pcb-v1_1-n8r8|main|clauss-v1_1-n8r8' \
-                  'meatloaf-claus-s3-pcb-v1_1-n16r8|main|clauss-v1_1-n16r8' \
-                  'meatloaf-claus-s3-pcb-v1_1-n32r16v|main|clauss-v1_1-n32r16v'
+                  "meatloaf-claus-s3-pcb-v1_1-n8r8|${FIRMWARE_BRANCH}|clauss-v1_1-n8r8" \
+                  "meatloaf-claus-s3-pcb-v1_1-n16r8|${FIRMWARE_BRANCH}|clauss-v1_1-n16r8" \
+                  "meatloaf-claus-s3-pcb-v1_1-n32r16v|${FIRMWARE_BRANCH}|clauss-v1_1-n32r16v"
                 ;;
             esac
           }
